@@ -1,11 +1,20 @@
 :root {
-  --ink: #1D2340;
-  --ink-soft: #4B5068;
-  --paper: #FDF9F1;
-  --sunset: #E9B88A;
-  --accent: #3D52A0;
-  --ember: #D2603A;
-  --page: #FAF4E8;
+  /* Monochromatic sage & olive */
+  --ink: #1D2218;          /* Deep Olive Charcoal: headings, primary text */
+  --ink-soft: #495241;     /* Muted Sage Slate: body copy, summaries */
+  --paper: #F5F7F1;        /* Soft Moss Mist: cards, pills */
+  --page: #ECF0E5;         /* Pale Sage Paper: main canvas */
+  --accent: #4E6434;       /* Deep Olive Leaf: primary CTA */
+  --accent-hover: #3D4F28; /* Forest Moss: CTA hover */
+  --on-accent: #F7F9F4;    /* text on the CTA */
+  --olive: #789353;        /* secondary accent: pills, badges, active states */
+  --line: #D2DBC8;         /* Lichen Line: card borders, rules, pill outlines */
+  --terra: #A64B27;        /* warm accent from the hero painting: numbers, badges, notes (5:1 on page) */
+  --tint-clay: #EBCDB8;
+  --tint-ochre: #EAD9A8;
+  --tint-sage: #CFDABE;
+  --tint-blue: #C9D6DE;
+  --sunset: #E9B88A;       /* hero painting backdrop (matches the artwork) */
   --wave: 44px;          /* the hero's curved bottom edge, just below the fold */
   --fade: 600ms ease;
 }
@@ -22,7 +31,7 @@ body {
 .page {
   min-height: 100vh;
   background: var(--page);
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Albert Sans', system-ui, sans-serif;
   color: var(--ink);
 }
 
@@ -137,12 +146,12 @@ a:hover { color: var(--accent); }
   height: 52px;
   padding: 0 22px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--ink);
   text-decoration: none;
 }
@@ -154,7 +163,7 @@ a:hover { color: var(--accent); }
   height: 52px;
   padding: 0 4px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
 }
 
@@ -175,14 +184,14 @@ a:hover { color: var(--accent); }
   color: var(--ink);
   text-decoration: none;
 }
-.hp-link:hover { background: rgba(29, 35, 64, 0.08); }
+.hp-link:hover { background: rgba(29, 34, 24, 0.08); }
 .hp-link--out { gap: 6px; padding: 0 14px; }
 
 .hp-nav-divider {
   width: 1.5px;
   height: 22px;
   margin: 0 6px;
-  background: rgba(29, 35, 64, 0.25);
+  background: rgba(29, 34, 24, 0.25);
 }
 
 .hp-icon-btn {
@@ -224,7 +233,7 @@ a:hover { color: var(--accent); }
   background: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: 30px 24px 32px 26px / 26px 32px 24px 30px;
-  box-shadow: 0 28px 56px -24px rgba(45, 30, 15, 0.5);
+  box-shadow: 0 28px 56px -24px rgba(29, 34, 24, 0.5);
   transition: opacity var(--fade), visibility var(--fade);
 }
 
@@ -245,9 +254,9 @@ a:hover { color: var(--accent); }
   cursor: pointer;
   transition: background-color .2s, color .2s;
 }
-.hp-card-sound:hover { background: rgba(29, 35, 64, 0.08); }
-.hp-card-sound[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
-.hp-card-sound:focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+.hp-card-sound:hover { background: rgba(29, 34, 24, 0.08); }
+.hp-card-sound[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hp-card-sound:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .hp-card-sound .hp-sound-on { display: none; }
 .hp-card-sound[aria-pressed="true"] .hp-sound-on { display: block; }
 .hp-card-sound[aria-pressed="true"] .hp-sound-off { display: none; }
@@ -276,7 +285,7 @@ a:hover { color: var(--accent); }
   width: 40px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(29, 35, 64, 0.3);
+  background: rgba(29, 34, 24, 0.3);
 }
 
 .hp-eyebrow {
@@ -285,7 +294,7 @@ a:hover { color: var(--accent); }
   gap: 10px;
   margin: 0 0 14px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -293,16 +302,16 @@ a:hover { color: var(--accent); }
 
 .hp-h1 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 60px;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 /* The job title sits inside the h1 (for search engines) but keeps the eyebrow look */
 .hp-h1 .hp-eyebrow {
-  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-family: 'Albert Sans', system-ui, sans-serif;
   line-height: 1.4;
 }
 
@@ -335,14 +344,16 @@ a:hover { color: var(--accent); }
 }
 .hp-choice:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px -12px rgba(29, 35, 64, 0.55);
+  box-shadow: 0 12px 24px -12px rgba(29, 34, 24, 0.55);
 }
 
 .hp-choice--primary {
   border-radius: 18px 16px 19px 15px;
+  border-color: var(--accent);
   background: var(--accent);
-  color: #FFFFFF;
+  color: var(--on-accent);
 }
+.hp-choice--primary:hover { background: var(--accent-hover); }
 .hp-choice--secondary {
   border-radius: 16px 19px 15px 18px;
   background: transparent;
@@ -372,7 +383,7 @@ a:hover { color: var(--accent); }
   flex: 1;
   min-width: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hp-choice:focus-visible,
@@ -382,7 +393,7 @@ a:hover { color: var(--accent); }
 .hp-walk-control:focus-visible,
 .wk-card:focus-visible,
 .wk-btn:focus-visible {
-  outline: 3px solid var(--ember);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -450,10 +461,10 @@ a:hover { color: var(--accent); }
     inset 0 0.2cqw 0 rgba(255, 244, 214, 0.22),
     inset 0 -0.6cqw 1.6cqw rgba(8, 14, 44, 0.35),
     0 0 4cqw rgba(255, 214, 120, 0.16);
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 5cqw;
-  font-weight: 600;
-  letter-spacing: 0.005em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: #FFF1CF;
   /* lit from the screen, softened like the rest of the art */
   text-shadow: 0 0 1.1cqw rgba(255, 210, 110, 0.45), 0 0 0.25cqw rgba(255, 236, 190, 0.5);
@@ -583,7 +594,7 @@ a:hover { color: var(--accent); }
   height: 48px;
   padding: 0 22px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   font-family: inherit;
   font-size: 15px;
@@ -591,7 +602,7 @@ a:hover { color: var(--accent); }
   color: var(--ink);
   cursor: pointer;
 }
-.hp-walk-control:hover { background: #F3E8D2; }
+.hp-walk-control:hover { background: var(--line); }
 
 /* While the screen zooms open it has to spill out of the hero. */
 .hp-hero.is-zooming {
@@ -644,7 +655,7 @@ a:hover { color: var(--accent); }
   gap: 10px;
   margin: 0 0 14px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -652,11 +663,11 @@ a:hover { color: var(--accent); }
 
 .wk-h1 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 72px;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 .wk-lede {
@@ -681,20 +692,20 @@ a:hover { color: var(--accent); }
   flex-direction: column;
   overflow: hidden;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
-  box-shadow: 0 20px 40px -28px rgba(45, 30, 15, 0.55);
+  box-shadow: 0 20px 40px -28px rgba(29, 34, 24, 0.55);
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .wk-card:hover {
   color: var(--ink);
   transform: translateY(-3px);
-  box-shadow: 0 26px 44px -26px rgba(45, 30, 15, 0.6);
+  box-shadow: 0 26px 44px -26px rgba(29, 34, 24, 0.6);
 }
 .wk-card:hover .wk-cta-text { text-decoration: underline; text-underline-offset: 4px; }
 .wk-card--soon { cursor: default; }
-.wk-card--soon:hover { transform: none; box-shadow: 0 20px 40px -28px rgba(45, 30, 15, 0.55); }
+.wk-card--soon:hover { transform: none; box-shadow: 0 20px 40px -28px rgba(29, 34, 24, 0.55); }
 .wk-card--1 { border-radius: 26px 22px 28px 24px / 24px 28px 22px 26px; }
 .wk-card--2 { border-radius: 22px 28px 24px 26px / 28px 22px 26px 24px; }
 .wk-card--3 { border-radius: 24px 26px 22px 28px / 26px 24px 28px 22px; }
@@ -708,12 +719,12 @@ a:hover { color: var(--accent); }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
-.wk-card--1 .wk-card-art { background: #F4CDB0; }
-.wk-card--2 .wk-card-art { background: #D3CFEE; }
-.wk-card--3 .wk-card-art { background: #D3E2BE; }
-.wk-card--4 .wk-card-art { background: #C4D7F1; }
+.wk-card--1 .wk-card-art { background: var(--tint-clay); }
+.wk-card--2 .wk-card-art { background: var(--tint-ochre); }
+.wk-card--3 .wk-card-art { background: var(--tint-sage); }
+.wk-card--4 .wk-card-art { background: var(--tint-blue); }
 
 .wk-card-img {
   position: absolute;
@@ -729,6 +740,7 @@ a:hover { color: var(--accent); }
   z-index: 1;
   top: 12px;
   left: 18px;
+  color: var(--terra);
   font-family: 'Caveat', cursive;
   font-size: 28px;
   font-weight: 700;
@@ -753,7 +765,7 @@ a:hover { color: var(--accent); }
   align-items: center;
   height: 28px;
   padding: 0 12px;
-  border: 1.2px solid rgba(29, 35, 64, 0.35);
+  border: 1px solid var(--olive);
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
@@ -762,11 +774,11 @@ a:hover { color: var(--accent); }
 
 .wk-card-title {
   margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 30px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 .wk-card-text {
   margin: 0;
@@ -790,7 +802,7 @@ a:hover { color: var(--accent); }
   align-items: center;
   gap: 8px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -806,11 +818,11 @@ a:hover { color: var(--accent); }
 .wk-tools-title,
 .wk-about-title {
   margin: 0 0 28px;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 38px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 .wk-tools {
@@ -825,19 +837,19 @@ a:hover { color: var(--accent); }
   gap: 14px;
   padding: 22px 22px 24px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
 }
-.wk-tool-card--design   { border-radius: 22px 18px 24px 20px / 20px 24px 18px 22px; --chip: #F6D3BC; }
-.wk-tool-card--planning { border-radius: 18px 24px 20px 22px / 24px 18px 22px 20px; --chip: #D3E2BE; }
-.wk-tool-card--ai       { border-radius: 24px 20px 22px 18px / 18px 22px 20px 24px; --chip: #D3CFEE; }
-.wk-tool-card--code     { border-radius: 20px 22px 18px 24px / 22px 20px 24px 18px; --chip: #C4D7F1; }
+.wk-tool-card--design   { border-radius: 22px 18px 24px 20px / 20px 24px 18px 22px; --chip: var(--tint-clay); }
+.wk-tool-card--planning { border-radius: 18px 24px 20px 22px / 24px 18px 22px 20px; --chip: var(--tint-sage); }
+.wk-tool-card--ai       { border-radius: 24px 20px 22px 18px / 18px 22px 20px 24px; --chip: var(--tint-ochre); }
+.wk-tool-card--code     { border-radius: 20px 22px 18px 24px / 22px 20px 24px 18px; --chip: var(--tint-blue); }
 
 .wk-tool-label {
   margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Petrona', Georgia, serif;
   font-size: 20px;
-  line-height: 1.2;
-  font-weight: 700;
+  line-height: 1.15;
+  font-weight: 500;
 }
 
 /* Tools as icon + name rows */
@@ -861,7 +873,7 @@ a:hover { color: var(--accent); }
   height: 36px;
   flex: none;
   border-radius: 10px;
-  box-shadow: 0 0 0 1.5px var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .wk-about {
@@ -895,17 +907,18 @@ a:hover { color: var(--accent); }
   padding: 0 22px;
   border: 1.5px solid var(--ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   transition: transform .18s ease;
 }
 .wk-btn:hover { transform: translateY(-2px); }
 .wk-btn--primary {
   background: var(--accent);
+  border-color: var(--accent);
   border-radius: 16px 14px 17px 13px;
-  color: #FFFFFF;
+  color: var(--on-accent);
 }
-.wk-btn--primary:hover { color: #FFFFFF; }
+.wk-btn--primary:hover { background: var(--accent-hover); color: var(--on-accent); }
 .wk-btn--secondary {
   background: transparent;
   border-radius: 14px 17px 13px 16px;
@@ -947,7 +960,7 @@ a:hover { color: var(--accent); }
   margin: 0;
   padding: 0 18px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
@@ -1040,3 +1053,9 @@ a:hover { color: var(--accent); }
 /* Focus moved by the walk after a tap or click: no ring (keyboard users keep it). */
 .is-quiet-focus:focus,
 .is-quiet-focus:focus-visible { outline: none; }
+
+/* Italic display accents (Petrona Italic), used sparingly on key words */
+.hp-h1 em, .wk-h1 em {
+  font-style: italic;
+  font-weight: 500;
+}
