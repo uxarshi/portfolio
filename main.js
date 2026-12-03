@@ -41,11 +41,12 @@
   function setSound(on) {
     soundOn = on;
     soundToggle.setAttribute('aria-pressed', String(on));
-    soundToggle.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
-    soundLabel.textContent = on ? 'Sound on' : 'Sound off';
+    // One steady name; aria-pressed and the speaker icon carry on/off.
+    soundToggle.setAttribute('aria-label', 'Morning birds');
+    soundLabel.textContent = 'Morning birds';
     if (soundMirror) {
       soundMirror.setAttribute('aria-pressed', String(on));
-      soundMirror.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+      soundMirror.setAttribute('aria-label', 'Morning birds');
     }
     video.muted = !on;
   }
