@@ -8,7 +8,8 @@
   --accent-hover: #3D4F28; /* Forest Moss: CTA hover */
   --on-accent: #F7F9F4;    /* text on the CTA */
   --olive: #789353;        /* secondary accent: pills, badges, active states */
-  --line: #D2DBC8;         /* Lichen Line: card borders, rules, pill outlines */
+  --line: #D2DBC8;         /* Lichen Line: hover fills, icon rings */
+  --line-mid: #9AA58A;     /* Sage Pencil: every card, pill and outline-button border */
   --terra: #A64B27;        /* warm accent from the hero painting: numbers, badges, notes (5:1 on page) */
   --tint-clay: #EBCDB8;
   --tint-ochre: #EAD9A8;
@@ -146,7 +147,7 @@ a:hover { color: var(--accent); }
   height: 52px;
   padding: 0 22px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
   border-radius: 999px;
   font-family: 'Petrona', Georgia, serif;
   font-size: 19px;
@@ -163,7 +164,7 @@ a:hover { color: var(--accent); }
   height: 52px;
   padding: 0 4px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
   border-radius: 999px;
 }
 
@@ -231,7 +232,7 @@ a:hover { color: var(--accent); }
   max-width: calc(100% - 48px);
   padding: 36px 34px 28px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line-mid);
   border-radius: 30px 24px 32px 26px / 26px 32px 24px 30px;
   box-shadow: 0 28px 56px -24px rgba(29, 34, 24, 0.5);
   transition: opacity var(--fade), visibility var(--fade);
@@ -247,7 +248,7 @@ a:hover { color: var(--accent); }
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line-mid);
   border-radius: 50%;
   background: transparent;
   color: var(--ink);
@@ -335,7 +336,7 @@ a:hover { color: var(--accent); }
   width: 100%;
   min-height: 64px;
   padding: 12px 18px 12px 12px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink);
   font-family: inherit;
   text-align: left;
   text-decoration: none;
@@ -355,6 +356,7 @@ a:hover { color: var(--accent); }
 }
 .hp-choice--primary:hover { background: var(--accent-hover); }
 .hp-choice--secondary {
+  border-color: var(--line-mid);
   border-radius: 16px 19px 15px 18px;
   background: transparent;
   color: var(--ink);
@@ -375,7 +377,7 @@ a:hover { color: var(--accent); }
   color: var(--accent);
 }
 .hp-choice--secondary .hp-choice-icon {
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line-mid);
   color: var(--ink);
 }
 
@@ -594,7 +596,7 @@ a:hover { color: var(--accent); }
   height: 48px;
   padding: 0 22px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
   border-radius: 999px;
   font-family: inherit;
   font-size: 15px;
@@ -692,7 +694,7 @@ a:hover { color: var(--accent); }
   flex-direction: column;
   overflow: hidden;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
   color: var(--ink);
   text-decoration: none;
   box-shadow: 0 20px 40px -28px rgba(29, 34, 24, 0.55);
@@ -719,7 +721,7 @@ a:hover { color: var(--accent); }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-mid);
 }
 .wk-card--1 .wk-card-art { background: var(--tint-clay); }
 .wk-card--2 .wk-card-art { background: var(--tint-ochre); }
@@ -837,7 +839,7 @@ a:hover { color: var(--accent); }
   gap: 14px;
   padding: 22px 22px 24px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
 }
 .wk-tool-card--design   { border-radius: 22px 18px 24px 20px / 20px 24px 18px 22px; --chip: var(--tint-clay); }
 .wk-tool-card--planning { border-radius: 18px 24px 20px 22px / 24px 18px 22px 20px; --chip: var(--tint-sage); }
@@ -905,7 +907,7 @@ a:hover { color: var(--accent); }
   gap: 10px;
   height: 52px;
   padding: 0 22px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
@@ -921,6 +923,7 @@ a:hover { color: var(--accent); }
 .wk-btn--primary:hover { background: var(--accent-hover); color: var(--on-accent); }
 .wk-btn--secondary {
   background: transparent;
+  border-color: var(--line-mid);
   border-radius: 14px 17px 13px 16px;
   color: var(--ink);
 }
@@ -960,7 +963,7 @@ a:hover { color: var(--accent); }
   margin: 0;
   padding: 0 18px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-mid);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
