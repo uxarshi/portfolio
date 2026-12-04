@@ -89,7 +89,12 @@ button:focus-visible{outline:3px solid #4E6434;outline-offset:3px}
 .error{min-height:24px;margin:10px 0 0;font-size:15px;font-weight:600;color:#A3472A}
 .back{display:inline-block;margin-top:18px;font-size:15px;font-weight:600;color:#1D2218}
 .back:hover{color:#4E6434}
-@media (max-width:420px){.lock{padding:28px 20px 24px}.row{flex-direction:column}input{flex:none;width:100%}button{width:100%}}
+.field{position:relative;flex:1;min-width:0;display:flex}
+.field input{padding-right:54px}
+.eye{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:#495241;display:grid;place-items:center}
+.eye:hover{background:rgba(78,100,52,.12);color:#1D2218}
+.eye[aria-pressed="false"] .slash{display:none}
+@media (max-width:420px){.lock{padding:28px 20px 24px}.row{flex-direction:column}.field,input{flex:none;width:100%}button{width:100%}}
 </style>
 </head>
 <body>
@@ -101,7 +106,10 @@ button:focus-visible{outline:3px solid #4E6434;outline-offset:3px}
   <form id="unlock" autocomplete="off">
     <label for="pw">Password</label>
     <div class="row">
-      <input id="pw" type="password" required autofocus aria-describedby="hint error">
+      <div class="field">
+        <input id="pw" type="password" required autofocus aria-describedby="hint error">
+        <button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+      </div>
       <button type="submit" id="go">Unlock</button>
     </div>
     <p class="hint" id="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>Hint: you'll find the password in my CV.</span></p>
@@ -116,6 +124,13 @@ button:focus-visible{outline:3px solid #4E6434;outline-offset:3px}
   var form = document.getElementById('unlock'), input = document.getElementById('pw');
   var go = document.getElementById('go'), error = document.getElementById('error');
   var STORE = 'cs1-key';
+  var eye = document.getElementById('eye');
+  eye.addEventListener('click', function () {
+    var reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', String(reveal));
+    input.focus();
+  });
   function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   function open(key) {
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(data.iv) }, key, bytes(data.ct)).then(function (buf) {
