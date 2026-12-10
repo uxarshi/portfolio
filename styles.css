@@ -224,7 +224,7 @@ a:hover { color: var(--accent); }
 
 .hp-card {
   position: absolute;
-  left: 72px;
+  left: 24px;   /* same edge as the header's name pill */
   top: calc(50% - var(--wave) / 2);
   z-index: 2;
   transform: translateY(-42%);
