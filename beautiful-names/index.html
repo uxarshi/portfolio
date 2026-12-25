@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Beautiful Names of Allah — Flipbook</title>
+  <meta name="description" content="A flipbook study of the ninety-nine Beautiful Names of Allah: meaning, reflection, and evidence.">
+  <link rel="canonical" href="https://uxarshi.com/beautiful-names/">
+  <meta name="author" content="Arshi Shayesta">
+  <meta name="theme-color" content="#1f3833">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://uxarshi.com/beautiful-names/">
+  <meta property="og:title" content="The Beautiful Names of Allah">
+  <meta property="og:description" content="A flipbook study of the ninety-nine Beautiful Names of Allah: meaning, reflection, and evidence.">
+  <meta property="og:image" content="https://uxarshi.com/beautiful-names/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The book open at Ar-Rahmaan, The All-Merciful.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">Al-Asmāʾ al-Ḥusnā</span>
+    </div>
+    <div class="topbar__right">
+      <button class="topbar__btn topbar__sound" id="soundBtn" type="button" aria-label="Book sounds" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="is-on" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/><path class="is-off" d="M16 9.700l4.600 4.600M20.600 9.700L16 14.300"/></svg>
+      </button>
+      <button class="topbar__btn topbar__fs" id="fsBtn" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <a class="topbar__back" href="../index.html#work">Back to portfolio</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="book-wrap" id="bookWrap">
+      <svg class="tassel-defs" width="0" height="0" aria-hidden="true"><symbol id="tasselLine" viewBox="0 0 14 22"><path class="fill" d="M4.600 10.800h4.800L11.600 21H2.400Z"/><path d="M7 0v4.200M4.600 10.800h4.800L11.600 21H2.400ZM6 11l-.7 10M8 11l.7 10"/><circle class="fill" cx="7" cy="6.500" r="2.300"/><circle cx="7" cy="6.500" r="2.300"/><path d="M5 9.800h4"/></symbol><symbol id="tasselBody" viewBox="0 0 30 76"><g fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M9.8 24Q5.5 40 4.8 71.5" stroke="#a8884c"/><path d="M10.8 24Q7.4 40 6.8 72.0" stroke="#e3cfa3"/><path d="M11.8 24Q9.3 40 8.9 72.5" stroke="#b8975a"/><path d="M12.9 24Q11.2 40 10.9 73.0" stroke="#d9bd82"/><path d="M13.9 24Q13.1 40 12.9 73.5" stroke="#c7a76b"/><path d="M15.0 24Q15.0 40 15.0 74.0" stroke="#efdcb3"/><path d="M16.1 24Q16.9 40 17.1 73.5" stroke="#b8975a"/><path d="M17.1 24Q18.8 40 19.1 73.0" stroke="#e3cfa3"/><path d="M18.1 24Q20.7 40 21.1 72.5" stroke="#c7a76b"/><path d="M19.2 24Q22.6 40 23.2 72.0" stroke="#d9bd82"/><path d="M20.2 24Q24.5 40 25.2 71.5" stroke="#a8884c"/></g><circle cx="15" cy="9" r="7.500" fill="#1f3833"/><path d="M8.500 7q6.500 4 13 0M8 11q7 4 14 0" fill="none" stroke="#c7a76b" stroke-width="1"/><rect x="9" y="16" width="12" height="9" rx="2.500" fill="#c7a76b"/><path d="M9.500 19h11M9.500 22h11" stroke="#8a6a3a" stroke-width="1"/></symbol></svg>
+      <div class="book-shift" id="bookShift">
+        <button class="tassel" id="tassel" type="button"><svg viewBox="0 0 30 110" aria-hidden="true"><path d="M15 0V35" fill="none" stroke="#a8884c" stroke-width="3" stroke-linecap="round"/><path d="M15 0V35" fill="none" stroke="#efdcb3" stroke-width="3" stroke-dasharray="1.600 2.600"/><use href="#tasselBody" y="34" width="30" height="76"/></svg></button>
+        <div class="book" id="book"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- the bookmark while it is out of the book -->
+  <svg class="cord-layer" id="cordLayer" aria-hidden="true"><path stroke="#a8884c"/><path stroke="#efdcb3" stroke-dasharray="1.600 2.600"/><path id="cordGrab"/><g id="cordTassel"><use href="#tasselBody" width="30" height="76"/></g></svg>
+  <button class="tassel-free" id="tasselFree" type="button" hidden></button>
+  <p class="sr-only" id="bookmarkNote" role="status"></p>
+
+  <p class="sr-only" id="reflectNote" aria-live="polite"></p>
+
+  <nav class="dock" aria-label="Book controls">
+    <button class="dock__reflect" id="reflectBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C7 16.900 3.500 13.700 3.500 9.700A4.600 4.600 0 0 1 12 7.200a4.600 4.600 0 0 1 8.500 2.500c0 4-3.500 7.200-8.500 10.800Z"/></svg>
+      Find me a Name to reflect on
+    </button>
+    <div class="dock__controls">
+    <button class="dock__btn" id="prevBtn" aria-label="Previous page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="dock__label" id="pageLabel">Cover</span>
+    <button class="dock__btn" id="nextBtn" aria-label="Next page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <span class="dock__sep" aria-hidden="true"></span>
+    <button class="dock__btn" id="indexBtn" aria-label="Go to the index">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+    </button>
+    <button class="dock__btn dock__mark" id="markBtn" aria-label="Bookmark this page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tasselLine" x="4" y="0" width="16" height="24"/></svg>
+    </button>
+    </div>
+  </nav>
+
+  <p class="hint" id="hint">Click or drag a corner to turn<span class="hint__more"> · Bookmark a page to keep your place</span></p>
+
+  <script src="vendor/page-flip.browser.js"></script>
+  <script src="vendor/planck.min.js" defer></script>
+  <script src="data/content.js"></script>
+  <script src="bookmark.js"></script>
+  <script src="sound.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>
