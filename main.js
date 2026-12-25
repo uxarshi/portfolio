@@ -42,11 +42,11 @@
     soundOn = on;
     soundToggle.setAttribute('aria-pressed', String(on));
     // One steady name; aria-pressed and the speaker icon carry on/off.
-    soundToggle.setAttribute('aria-label', 'Morning birds');
-    soundLabel.textContent = 'Morning birds';
+    soundToggle.setAttribute('aria-label', 'Evening birds');
+    soundLabel.textContent = 'Evening birds';
     if (soundMirror) {
       soundMirror.setAttribute('aria-pressed', String(on));
-      soundMirror.setAttribute('aria-label', 'Morning birds');
+      soundMirror.setAttribute('aria-label', 'Evening birds');
     }
     video.muted = !on;
   }
