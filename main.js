@@ -174,13 +174,19 @@
 
   // Two cuts of one film: the whole frame, and for upright screens only the
   // part they can ever show, at well under half the size. Same time, same scale.
+  // size is the file's exact length in bytes; change it with the film.
   const FILMS = {
-    wide: { src: 'assets/video/intro-walk.mp4?v=7', x: 0, w: FRAME_W },
-    tall: { src: 'assets/video/intro-walk-tall.mp4?v=7', x: 544, w: 960 },
+    wide: { file: 'intro-walk.mp4?v=7', size: 7484164, x: 0, w: FRAME_W },
+    tall: { file: 'intro-walk-tall.mp4?v=7', size: 3197041, x: 544, w: 960 },
   };
+  // The same films are kept in two places (private/cloudflare/README.txt). A
+  // connection to either one can crawl while the other flies.
+  const HOSTS = ['https://uxarshi-films.pages.dev/upload/', 'assets/video/'];
   const here = {};              // the films already fetched, as blob URLs
   let film = 'wide';            // the one in the player
+  let from = 0;                 // the host it streams from, if it has to
   let fetching = null;
+  video.crossOrigin = 'anonymous';
 
   function filmThatFits() {
     if (state === 'idle') measureStart();
@@ -189,65 +195,111 @@
     return Math.min(startX, STEADY) - half >= x && Math.max(startX, STEADY) + half <= x + w ? 'tall' : 'wide';
   }
   function useFilm(name) {
-    const { src, x, w } = FILMS[name];
+    const { file, x, w } = FILMS[name];
     film = name;
     video.style.width = `${(w / FRAME_W) * 100}%`;
     video.style.marginLeft = `${(x / FRAME_W) * 100}%`;
-    video.src = here[name] || src;
+    video.src = here[name] || HOSTS[from] + file;
   }
 
   // Loaded quietly once the page itself is in, so that it starts at once and
-  // has a good lead on a slow connection. Not for visitors who are saving
-  // data; for them, and for anyone quicker than the download, it streams.
-  const iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let asked = '';
+  // can't stall. Not for visitors who are saving data; for them, and for
+  // anyone quicker than the download, it streams.
   function getReady() {
     const link = navigator.connection;
-    if (state !== 'idle' || asked === film) return;
+    if (state !== 'idle') return;
     if (link && (link.saveData || /2g/.test(link.effectiveType))) return;
-    asked = film;
-    if (iPhone) { fetchFilm(); return; }
-    video.preload = 'auto';
-    video.load();
+    fetchFilm();
   }
-  // iPhones never load ahead when asked, and some phones on mobile data stop
-  // after the first details. There the film is fetched whole instead.
-  video.addEventListener('suspend', () => { if (asked === film && state === 'idle' && video.readyState < 3) fetchFilm(); });
+
+  // Fetches the film from both hosts at once, in pieces: one starts at the
+  // front, the other at the back, and whoever is done helps with what is left.
   function fetchFilm() {
-    const name = film;
+    const name = film, { file, size } = FILMS[name], PIECE = 4e5;
     if (here[name] || fetching) return;
     const stop = new AbortController();
+    const bytes = new Uint8Array(size);
+    const pieces = [];
+    for (let at = 0; at < size; at += PIECE) pieces.push({ n: pieces.length, at, end: Math.min(size, at + PIECE), on: [] });
+    // came: how much was here when; by: how much each host sent;
     // wanted: someone has tapped and is waiting for the rest
-    const mine = fetching = { abort: () => stop.abort(), all: 0, came: [[performance.now(), 0]], wanted: false };
+    const mine = fetching = { abort: () => stop.abort(), all: size, came: [[performance.now(), 0]], by: HOSTS.map(() => 0), wanted: false };
     const wanted = () => mine.wanted && state === 'walking' && film === name;
-    fetch(FILMS[name].src, { signal: stop.signal, priority: 'low' })
-      .then(async (r) => {
-        if (!r.ok) throw new Error(r.status);
-        const pieces = [], reader = r.body.getReader();
-        mine.all = Number(r.headers.get('content-length'));
-        for (let got = 0; ;) {
+    const todo = () => pieces.filter((p) => p.at < p.end);
+
+    async function getPiece(piece, host) {
+      const enough = new AbortController();
+      const me = { host, end: () => enough.abort() };
+      stop.signal.addEventListener('abort', me.end);
+      piece.on.push(me);
+      let silent = setTimeout(me.end, 4000);
+      try {
+        let at = piece.at;
+        const r = await fetch(`${HOSTS[host]}${file}&part=${piece.n}`, {      // its own address, or Chrome queues them
+          headers: { Range: `bytes=${at}-${piece.end - 1}` }, signal: enough.signal, priority: 'low' });
+        if (r.status !== 206) throw new Error(r.status);
+        const reader = r.body.getReader();
+        while (piece.at < piece.end) {
           const { done, value } = await reader.read();
-          if (done) return new Blob(pieces, { type: 'video/mp4' });
-          pieces.push(value);
-          got += value.length;
-          mine.came.push([performance.now(), got]);
+          if (done) break;
+          clearTimeout(silent);
+          silent = setTimeout(me.end, 4000);
+          if (at + value.length > piece.end) throw new Error('too long');
+          bytes.set(value, at);
+          at += value.length;
+          piece.at = Math.max(piece.at, at);
+          mine.by[host] += value.length;
+          mine.came.push([performance.now(), size - todo().reduce((n, p) => n + p.end - p.at, 0)]);
         }
-      })
-      .then((blob) => {
-        here[name] = URL.createObjectURL(blob);
-        if (film !== name || !(state === 'idle' || wanted())) return;
-        video.preload = 'auto';
-        useFilm(name);
-        if (wanted()) play();
-      })
-      .catch(() => { asked = ''; if (wanted()) play(); })          // it will stream instead
-      .finally(() => { if (fetching === mine) fetching = null; });
+        if (piece.at >= piece.end) piece.on.forEach((other) => other.end());
+      } finally {
+        clearTimeout(silent);
+        stop.signal.removeEventListener('abort', me.end);
+        piece.on.splice(piece.on.indexOf(me), 1);
+      }
+    }
+    async function work(host) {
+      for (let failed = 0, before = 0; todo().length;) {
+        if (mine.by[host] > before) { failed = 0; before = mine.by[host]; }      // it does answer
+        const mayHelp = todo().filter((p) => !p.on.some((o) => o.host === host));
+        const free = mayHelp.filter((p) => !p.on.length);
+        const piece = free.length ? free[host ? free.length - 1 : 0]
+          : mayHelp.sort((a, b) => (b.end - b.at) - (a.end - a.at))[0];
+        if (!piece) { await new Promise((r) => setTimeout(r, 100)); continue; }
+        try { await getPiece(piece, host); } catch (err) {
+          if (piece.at >= piece.end) continue;                         // the other host was first
+          if (stop.signal.aborted || ++failed > 2) return;
+          await new Promise((r) => setTimeout(r, 400 * failed));
+        }
+      }
+    }
+    // Two pieces at a time from each, so that there is always one under way.
+    const all = HOSTS.flatMap((_, host) => [work(host), work(host)]);
+    new Promise((ready, lost) => {
+      all.forEach((w) => w.then(() => { if (!todo().length) ready(); }));
+      Promise.all(all).then(() => { if (todo().length) lost(new Error('film not reached')); });
+    }).then(() => {
+      stop.abort();
+      if (fetching === mine) fetching = null;
+      here[name] = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      if (film !== name || !(state === 'idle' || wanted())) return;
+      video.preload = 'auto';
+      useFilm(name);
+      if (wanted()) play();
+    }).catch(() => {                         // it will stream instead
+      const waiting = wanted();
+      if (fetching === mine) fetching = null;
+      if (!waiting) return;
+      patience = 2000;
+      play();
+      waitForOther();
+    });
   }
   // Tapped while it was still on its way: wait for the rest, or start again as
   // a stream? Wait if it is a moment away, or if most of it is here and the
   // connection is now too slow for a stream to keep up.
   function worthWaiting() {
-    if (!fetching || !fetching.all) return false;
+    if (!fetching) return false;
     const { all, came } = fetching, now = performance.now();
     const got = came[came.length - 1][1];
     const [since, had] = came.find(([t]) => t > now - 1500) || [now - 1500, got];
@@ -255,11 +307,14 @@
     return all - got < speed * 1200 || (got > all / 2 && speed < 300);
   }
   function stopFetching() {
-    if (fetching) fetching.abort();
+    if (fetching) {
+      from = fetching.by.indexOf(Math.max(...fetching.by));          // stream from the quicker one
+      fetching.abort();
+    }
     fetching = null;
   }
 
-  if (filmThatFits() !== film) useFilm(filmThatFits());
+  useFilm(filmThatFits());
   function whenPageIsIn() {
     // Someone who came straight to the projects may never walk.
     new IntersectionObserver((seen, watcher) => {
@@ -286,7 +341,7 @@
   });
 
   // Say so if the film keeps anyone waiting.
-  let waitTimer = 0;
+  let waitTimer = 0, otherTimer = 0, patience = 0;
   const waitText = walkWait && walkWait.querySelector('[role="status"]');
   const waitCancel = walkWait && walkWait.querySelector('button');
   function waitFor(ms = 600) {
@@ -298,20 +353,39 @@
       waitCancel.tabIndex = 0;
     }, ms);
   }
+  // A stream that is stuck starts again from the other host, where it stopped.
+  function waitForOther() {
+    clearTimeout(otherTimer);
+    if (!patience || /^blob:/.test(video.src)) return;
+    otherTimer = setTimeout(() => { if (state === 'walking' && video.readyState < 3) tryOther(); }, patience);
+  }
+  function tryOther() {
+    const at = video.currentTime;
+    from = (from + 1) % HOSTS.length;
+    patience *= 2;
+    video.preload = 'auto';
+    useFilm(film);
+    video.currentTime = at;
+    play();
+    waitForOther();
+  }
   function stopWaiting() {
     clearTimeout(waitTimer);
+    clearTimeout(otherTimer);
     hero.classList.remove('is-waiting');
     if (!walkWait) return;
     waitText.textContent = '';
     waitCancel.tabIndex = -1;
   }
   if (walkWait) waitCancel.addEventListener('click', () => { endWalk(); moveFocus(walkStart); });
-  video.addEventListener('waiting', () => { if (state === 'walking') waitFor(); });
+  video.addEventListener('waiting', () => { if (state === 'walking') { waitFor(); waitForOther(); } });
 
   function play() {
+    const src = video.src;
     video.play().catch((err) => {
-      // Cancelled, or another cut was put in: nothing went wrong.
-      if (state !== 'walking' || err.name === 'AbortError') return undefined;
+      // Cancelled, or another cut or host was put in: nothing went wrong. A
+      // broken stream is dealt with below, where the error itself arrives.
+      if (state !== 'walking' || err.name === 'AbortError' || video.src !== src || video.error) return undefined;
       // Some browsers refuse playback with sound; fall back to muted.
       video.muted = true;
       return video.play();
@@ -333,6 +407,8 @@
     startPan();
 
     waitFor();
+    patience = nearly ? 0 : 2000;
+    waitForOther();
 
     // play() must run inside the tap handler so mobile browsers allow it, also
     // when the film itself can only follow a moment later.
@@ -589,7 +665,11 @@
     moveFocus(walkControl);
   });
   video.addEventListener('ended', arriveAtLaptop);
-  video.addEventListener('error', () => { if (state !== 'idle') endWalk(); });
+  video.addEventListener('error', () => {
+    if (!video.error || state === 'idle') return;                    // idle: about a film already replaced, or not needed yet
+    if (state === 'walking' && patience && patience < 2e4 && !/^blob:/.test(video.src)) tryOther();
+    else endWalk();
+  });
 
   walkStart.addEventListener('click', startWalk);
   walkControl.addEventListener('click', onWalkControl);

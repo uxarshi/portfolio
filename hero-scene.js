@@ -169,6 +169,9 @@
     const res = await fetch('assets/hero/scene.json');
     scene = await res.json();
     [W, H] = scene.size;
+    // The still comes first: on a slow connection the two would share it.
+    const still = stage.querySelector('.hp-scene');
+    if (!still.complete) await new Promise((done) => { still.onload = still.onerror = done; });
     plate = texture(await loadImage('assets/hero/plate.webp'));
     waterMap = texture(await loadImage(scene.water.map));
     sprites = await Promise.all(scene.sprites.map(async (s, i) => {
