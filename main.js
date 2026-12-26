@@ -216,17 +216,43 @@
   function fetchFilm() {
     const name = film;
     if (here[name] || fetching) return;
-    const mine = fetching = new AbortController();
-    fetch(FILMS[name].src, { signal: mine.signal, priority: 'low' })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+    const stop = new AbortController();
+    // wanted: someone has tapped and is waiting for the rest
+    const mine = fetching = { abort: () => stop.abort(), all: 0, came: [[performance.now(), 0]], wanted: false };
+    const wanted = () => mine.wanted && state === 'walking' && film === name;
+    fetch(FILMS[name].src, { signal: stop.signal, priority: 'low' })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(r.status);
+        const pieces = [], reader = r.body.getReader();
+        mine.all = Number(r.headers.get('content-length'));
+        for (let got = 0; ;) {
+          const { done, value } = await reader.read();
+          if (done) return new Blob(pieces, { type: 'video/mp4' });
+          pieces.push(value);
+          got += value.length;
+          mine.came.push([performance.now(), got]);
+        }
+      })
       .then((blob) => {
         here[name] = URL.createObjectURL(blob);
-        if (state !== 'idle' || film !== name) return;
+        if (film !== name || !(state === 'idle' || wanted())) return;
         video.preload = 'auto';
         useFilm(name);
+        if (wanted()) play();
       })
-      .catch(() => { asked = ''; })          // it will stream instead
+      .catch(() => { asked = ''; if (wanted()) play(); })          // it will stream instead
       .finally(() => { if (fetching === mine) fetching = null; });
+  }
+  // Tapped while it was still on its way: wait for the rest, or start again as
+  // a stream? Wait if it is a moment away, or if most of it is here and the
+  // connection is now too slow for a stream to keep up.
+  function worthWaiting() {
+    if (!fetching || !fetching.all) return false;
+    const { all, came } = fetching, now = performance.now();
+    const got = came[came.length - 1][1];
+    const [since, had] = came.find(([t]) => t > now - 1500) || [now - 1500, got];
+    const speed = (got - had) / Math.max(200, now - since);          // bytes per ms, just now
+    return all - got < speed * 1200 || (got > all / 2 && speed < 300);
   }
   function stopFetching() {
     if (fetching) fetching.abort();
@@ -250,7 +276,7 @@
   window.addEventListener('resize', () => {
     const fits = filmThatFits();
     if (fits === film || (fits === 'tall' && state !== 'idle')) return;
-    const at = video.currentTime, going = state === 'walking' && !video.paused;
+    const at = video.currentTime, going = state === 'walking' && (!video.paused || (fetching && fetching.wanted));
     stopFetching();
     if (state !== 'idle') video.preload = 'auto';
     useFilm(fits);
@@ -294,7 +320,9 @@
 
   function startWalk() {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    stopFetching();
+    const nearly = worthWaiting();
+    if (nearly) fetching.wanted = true;
+    else stopFetching();
     // A connection lost earlier leaves the player dead until it is loaded again.
     if (video.error) video.load();
     state = 'walking';
@@ -306,8 +334,10 @@
 
     waitFor();
 
-    // play() must run inside the tap handler so mobile browsers allow it.
+    // play() must run inside the tap handler so mobile browsers allow it, also
+    // when the film itself can only follow a moment later.
     play();
+    if (nearly) video.pause();
   }
 
   // The walk ends on her laptop and waits there for the visitor.
@@ -336,6 +366,7 @@
 
   function endWalk() {
     state = 'idle';
+    if (fetching) fetching.wanted = false;
     stopWaiting();
     video.pause();
     hero.classList.remove('is-walking', 'is-playing', 'is-cta', 'is-pressed', 'is-zooming');
