@@ -24,14 +24,14 @@ window.createClosing = ({ flip, buttons, keyHere, pageOf, nameOf, savedAt, viaFi
     requestAnimationFrame(look);
   });
 
-  // The place to go back to: the page given, or the reader's bookmark. With neither there is no
-  // button under the closed book, only a line of text to say that it opens.
+  // The place to go back to: the page given, or the reader's bookmark. With neither there is nothing
+  // to see under the closed book: the button is there only for a keyboard or a screen reader.
   function offer(key) {
     left = (key !== FIRST && key) || savedAt() || FIRST;
-    const [place, hint] = reopen.children, none = left === FIRST;
+    const [place, plain] = reopen.children, none = left === FIRST;
     place.querySelector("b").textContent = none ? "" : nameOf(left);
-    place.hidden = none; hint.hidden = !none;
-    reopen.classList.toggle("is-hint", none);
+    place.hidden = none; plain.hidden = !none;
+    reopen.classList.toggle("is-unseen", none);
   }
 
   // As the page loads: already tied.

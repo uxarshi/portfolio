@@ -784,11 +784,9 @@ em { font-style: italic; }
 .reopen:hover { background: var(--green-2); }
 .reopen:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .reopen.is-quiet:focus-visible { outline: none; }
-/* with no place to go back to: only a line of text */
-.reopen.is-hint { background: none; box-shadow: none; color: var(--ink); font-family: var(--sans); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-.reopen i { font-style: normal; }
-@media (hover: hover) and (pointer: fine) { .reopen i:first-child { display: none; } }
-@media not all and (hover: hover) and (pointer: fine) { .reopen i:last-child { display: none; } }
+/* with no place to go back to: nothing to see, and a keyboard's focus ring goes round the book instead */
+.reopen.is-unseen { clip-path: inset(50%); pointer-events: none; }
+:root:has(.reopen.is-unseen:focus-visible:not(.is-quiet)) .tie { outline: 2px solid var(--green); outline-offset: 6px; border-radius: 6px; }
 @media (min-width: 1025px) { .reopen { white-space: nowrap; } }
 @media (max-width: 1024px) {
   .tie { left: 0; width: 100%; }
