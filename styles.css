@@ -513,6 +513,11 @@ a:hover { color: var(--accent); }
 /* Same softness and brush grain as the video around it. */
 .hp-laptop-label,
 .hp-laptop-key { filter: blur(0.06cqw); }
+/* Safari draws even that much blur far too soft, so there they stay sharp. */
+@supports (font: -apple-system-body) {
+  .hp-laptop-label,
+  .hp-laptop-key { filter: none; }
+}
 .hp-laptop-btn::before {
   content: "";
   position: absolute;
