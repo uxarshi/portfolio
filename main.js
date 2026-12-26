@@ -8,6 +8,7 @@
   const showProjects = hero.querySelector('[data-show-projects]');
   const walkStart = hero.querySelector('[data-walk-start]');
   const walkControl = hero.querySelector('[data-walk-control]');
+  const walkWait = hero.querySelector('[data-walk-wait]');
   const soundToggle = document.querySelector('[data-sound-toggle]');
   const soundLabel = soundToggle.querySelector('.hp-sound-label');
   const soundMirror = document.querySelector('[data-sound-mirror]');
@@ -108,11 +109,6 @@
     laptop.dataset.angle = String(angle);
   }
 
-  // Start fetching the video as soon as the visitor shows intent.
-  ['pointerenter', 'focus', 'touchstart'].forEach((type) => {
-    walkStart.addEventListener(type, () => { video.preload = 'auto'; }, { once: true, passive: true });
-  });
-
   let state = 'idle';   // idle | walking | cta | pressing | zooming
 
   // ---------- Framing on narrow screens ----------
@@ -157,10 +153,13 @@
     const settled = video.paused;
     if ((state === 'walking' || state === 'cta') && !settled) panRaf = requestAnimationFrame(panTick);
   }
-  function startPan() {
+  function measureStart() {
     const stage = hero.querySelector('.hp-stage').getBoundingClientRect();
     const box = walk.getBoundingClientRect();
     startX = ((box.left + box.width / 2 - stage.left) / stage.width) * FRAME_W;
+  }
+  function startPan() {
+    measureStart();
     cancelAnimationFrame(panRaf); panX = null; panTick();
   }
   function stopPan() { cancelAnimationFrame(panRaf); panX = null; frame.style.transform = ''; }
@@ -171,8 +170,133 @@
   });
   video.addEventListener('seeked', () => { if (state === 'walking' || state === 'cta') { panX = null; panTick(performance.now()); } });
 
+  // ---------- Having the film ready ----------
+
+  // Two cuts of one film: the whole frame, and for upright screens only the
+  // part they can ever show, at well under half the size. Same time, same scale.
+  const FILMS = {
+    wide: { src: 'assets/video/intro-walk.mp4?v=7', x: 0, w: FRAME_W },
+    tall: { src: 'assets/video/intro-walk-tall.mp4?v=7', x: 544, w: 960 },
+  };
+  const here = {};              // the films already fetched, as blob URLs
+  let film = 'wide';            // the one in the player
+  let fetching = null;
+
+  function filmThatFits() {
+    if (state === 'idle') measureStart();
+    const half = (walk.clientWidth / frame.offsetWidth) * FRAME_W / 2;
+    const { x, w } = FILMS.tall;
+    return Math.min(startX, STEADY) - half >= x && Math.max(startX, STEADY) + half <= x + w ? 'tall' : 'wide';
+  }
+  function useFilm(name) {
+    const { src, x, w } = FILMS[name];
+    film = name;
+    video.style.width = `${(w / FRAME_W) * 100}%`;
+    video.style.marginLeft = `${(x / FRAME_W) * 100}%`;
+    video.src = here[name] || src;
+  }
+
+  // Loaded quietly once the page itself is in, so that it starts at once and
+  // has a good lead on a slow connection. Not for visitors who are saving
+  // data; for them, and for anyone quicker than the download, it streams.
+  const iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let asked = '';
+  function getReady() {
+    const link = navigator.connection;
+    if (state !== 'idle' || asked === film) return;
+    if (link && (link.saveData || /2g/.test(link.effectiveType))) return;
+    asked = film;
+    if (iPhone) { fetchFilm(); return; }
+    video.preload = 'auto';
+    video.load();
+  }
+  // iPhones never load ahead when asked, and some phones on mobile data stop
+  // after the first details. There the film is fetched whole instead.
+  video.addEventListener('suspend', () => { if (asked === film && state === 'idle' && video.readyState < 3) fetchFilm(); });
+  function fetchFilm() {
+    const name = film;
+    if (here[name] || fetching) return;
+    const mine = fetching = new AbortController();
+    fetch(FILMS[name].src, { signal: mine.signal, priority: 'low' })
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+      .then((blob) => {
+        here[name] = URL.createObjectURL(blob);
+        if (state !== 'idle' || film !== name) return;
+        video.preload = 'auto';
+        useFilm(name);
+      })
+      .catch(() => { asked = ''; })          // it will stream instead
+      .finally(() => { if (fetching === mine) fetching = null; });
+  }
+  function stopFetching() {
+    if (fetching) fetching.abort();
+    fetching = null;
+  }
+
+  if (filmThatFits() !== film) useFilm(filmThatFits());
+  function whenPageIsIn() {
+    // Someone who came straight to the projects may never walk.
+    new IntersectionObserver((seen, watcher) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      watcher.disconnect();
+      getReady();
+    }, { threshold: 0.3 }).observe(hero);
+  }
+  if (document.readyState === 'complete') whenPageIsIn();
+  else window.addEventListener('load', whenPageIsIn, { once: true });
+  walkStart.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') getReady(); });
+
+  // The screen was turned: the other cut may be needed, even in mid-walk.
+  window.addEventListener('resize', () => {
+    const fits = filmThatFits();
+    if (fits === film || (fits === 'tall' && state !== 'idle')) return;
+    const at = video.currentTime, going = state === 'walking' && !video.paused;
+    stopFetching();
+    if (state !== 'idle') video.preload = 'auto';
+    useFilm(fits);
+    if (state === 'idle') { if (document.readyState === 'complete') getReady(); return; }
+    video.currentTime = at;
+    if (going) play();
+  });
+
+  // Say so if the film keeps anyone waiting.
+  let waitTimer = 0;
+  const waitText = walkWait && walkWait.querySelector('[role="status"]');
+  const waitCancel = walkWait && walkWait.querySelector('button');
+  function waitFor(ms = 600) {
+    clearTimeout(waitTimer);
+    if (!walkWait) return;      // an older copy of the page, still in the browser's cache
+    waitTimer = setTimeout(() => {
+      hero.classList.add('is-waiting');
+      waitText.textContent = 'Loading the walk…';
+      waitCancel.tabIndex = 0;
+    }, ms);
+  }
+  function stopWaiting() {
+    clearTimeout(waitTimer);
+    hero.classList.remove('is-waiting');
+    if (!walkWait) return;
+    waitText.textContent = '';
+    waitCancel.tabIndex = -1;
+  }
+  if (walkWait) waitCancel.addEventListener('click', () => { endWalk(); moveFocus(walkStart); });
+  video.addEventListener('waiting', () => { if (state === 'walking') waitFor(); });
+
+  function play() {
+    video.play().catch((err) => {
+      // Cancelled, or another cut was put in: nothing went wrong.
+      if (state !== 'walking' || err.name === 'AbortError') return undefined;
+      // Some browsers refuse playback with sound; fall back to muted.
+      video.muted = true;
+      return video.play();
+    }).catch(() => { if (state === 'walking') endWalk(); });
+  }
+
   function startWalk() {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    stopFetching();
+    // A connection lost earlier leaves the player dead until it is loaded again.
+    if (video.error) video.load();
     state = 'walking';
     hero.classList.add('is-walking');
     walk.setAttribute('aria-hidden', 'false');
@@ -180,12 +304,10 @@
     video.muted = !soundOn;
     startPan();
 
+    waitFor();
+
     // play() must run inside the tap handler so mobile browsers allow it.
-    video.play().catch(() => {
-      // Some browsers refuse playback with sound; fall back to muted.
-      video.muted = true;
-      return video.play();
-    }).catch(endWalk);
+    play();
   }
 
   // The walk ends on her laptop and waits there for the visitor.
@@ -193,6 +315,7 @@
     if (state !== 'walking') return;
     if (!screenInfo) { endWalk(); showWork(); return; }
     state = 'cta';
+    stopWaiting();
     video.pause();
     hero.classList.add('is-cta');
     walkControl.textContent = 'Back to start';
@@ -213,6 +336,7 @@
 
   function endWalk() {
     state = 'idle';
+    stopWaiting();
     video.pause();
     hero.classList.remove('is-walking', 'is-playing', 'is-cta', 'is-pressed', 'is-zooming');
     walk.setAttribute('aria-hidden', 'true');
@@ -428,12 +552,13 @@
   }
 
   video.addEventListener('playing', () => {
+    stopWaiting();
     if (state === 'idle') return;
     hero.classList.add('is-playing');
     moveFocus(walkControl);
   });
   video.addEventListener('ended', arriveAtLaptop);
-  video.addEventListener('error', endWalk);
+  video.addEventListener('error', () => { if (state !== 'idle') endWalk(); });
 
   walkStart.addEventListener('click', startWalk);
   walkControl.addEventListener('click', onWalkControl);

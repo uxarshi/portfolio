@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Petrona:ital,wght@0,400;0,500;1,400;1,500&family=Caveat:wght@500..700&family=Amiri&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=7">
 <link rel="stylesheet" href="footer-balloons.css">
 <!-- Arriving at #work (a case study's "All projects"): jump, don't glide past the hero (main.js restores smooth scrolling). -->
 <script>if (location.hash === '#work') document.documentElement.style.scrollBehavior = 'auto';</script>
@@ -85,7 +85,7 @@
        presses Return, and the screen zooms open onto the Work section. -->
   <div class="hp-walk" aria-hidden="true">
     <div class="hp-walk-frame">
-      <video class="hp-walk-video" src="assets/video/intro-walk.mp4?v=6" playsinline muted preload="metadata"></video>
+      <video class="hp-walk-video" src="assets/video/intro-walk.mp4?v=7" playsinline muted preload="none"></video>
       <div class="hp-laptop">
         <div class="hp-laptop-cta">
           <button type="button" class="hp-laptop-btn" data-show-projects tabindex="-1">
@@ -98,6 +98,11 @@
       </div>
     </div>
     <button type="button" class="hp-walk-control" data-walk-control>Skip</button>
+  </div>
+  <!-- Only when the film is slow to arrive -->
+  <div class="hp-walk-wait" data-walk-wait>
+    <span role="status"></span>
+    <button type="button" tabindex="-1">Cancel</button>
   </div>
 
   <svg class="hp-wave" aria-hidden="true" viewBox="0 0 1440 44" preserveAspectRatio="none"><path d="M0 24 C 120 10, 240 36, 360 22 S 600 8, 720 24 S 960 38, 1080 20 S 1320 10, 1440 26 L 1440 44 L 0 44 Z" fill="#ECF0E5"/><path d="M0 24 C 120 10, 240 36, 360 22 S 600 8, 720 24 S 960 38, 1080 20 S 1320 10, 1440 26" fill="none" stroke="#1D2218" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
@@ -287,7 +292,7 @@
 </footer>
 
 </div>
-<script src="main.js"></script>
+<script src="main.js?v=7"></script>
 <script src="hero-scene.js"></script>
 <script src="ambience.js"></script>
 </body>

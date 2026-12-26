@@ -393,6 +393,7 @@ a:hover { color: var(--accent); }
 .hp-icon-btn:focus-visible,
 .hp-brand:focus-visible,
 .hp-walk-control:focus-visible,
+.hp-walk-wait button:focus-visible,
 .wk-card:focus-visible,
 .wk-btn:focus-visible {
   outline: 3px solid var(--accent);
@@ -605,6 +606,43 @@ a:hover { color: var(--accent); }
   cursor: pointer;
 }
 .hp-walk-control:hover { background: var(--line); }
+
+/* Shown only while the film is slow to arrive: before it starts there is a way
+   back; once it is playing, Skip is there instead. */
+.hp-walk-wait {
+  position: absolute;
+  left: 24px;
+  bottom: calc(24px + var(--wave));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 22px;
+  background: var(--paper);
+  border: 1px solid var(--line-mid);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms ease;
+}
+.is-waiting .hp-walk-wait { opacity: 1; visibility: visible; }
+.hp-walk-wait button {
+  height: 46px;
+  margin-right: -12px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+.is-playing .hp-walk-wait button { display: none; }
 
 /* While the screen zooms open it has to spill out of the hero. */
 .hp-hero.is-zooming {
@@ -1095,6 +1133,10 @@ a:hover { color: var(--accent); }
 
   .hp-walk-control {
     right: 12px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--wave));
+  }
+  .hp-walk-wait {
+    left: 12px;
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--wave));
   }
 
