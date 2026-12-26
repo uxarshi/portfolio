@@ -605,8 +605,6 @@ em { font-style: italic; }
   .dock__btn { width: 36px; }
   .dock__label { min-width: 88px; }
   .topbar { padding: 14px 12px; letter-spacing: .05em; white-space: nowrap; }
-  .topbar__right .topbar__back { margin-left: 0; }
-  .brand { gap: 7px; }
 }
 /* phones held sideways: height is scarce, so the controls share one row */
 @media (max-width: 1024px) and (max-height: 520px) {
@@ -768,7 +766,25 @@ em { font-style: italic; }
   .close-mark { left: auto; right: 1px; top: auto; bottom: calc(100% + 4px); }
   .close-mark::before { inset: -6px -10px -4px -12px; }
 }
-@media (max-width: 720px) { .close-mark { gap: 5px; font-size: 10px; } .close-mark svg { width: 16px; height: 16px; } }
+/* on phones and tablets the bookmark hangs at that corner, too near for a finger: Close is in the top bar,
+   "< Portfolio" at its other end */
+.close-mark--bar, .topbar__back svg, .topbar__short { display: none; }
+@media (max-width: 1024px) {
+  .close-mark { display: none; }
+  .topbar__right { display: contents; }
+  .topbar .brand { position: absolute; left: 50%; transform: translateX(-50%); }
+  .topbar__sound { margin-left: auto; }
+  .topbar .topbar__back { order: -1; position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 0; text-decoration: none; }
+  .topbar__back::before { content: ""; position: absolute; inset: -7px -12px -7px -14px; }
+  .topbar__back svg { display: block; width: 16px; height: 16px; margin-left: -4px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .topbar__long { display: none; }
+  .topbar__short { display: inline; }
+  .close-mark--bar { position: relative; inset: auto; z-index: auto; display: inline-flex; margin-left: 6px; max-width: 90px; white-space: nowrap; font-size: inherit; letter-spacing: inherit; transition: color .2s, opacity .3s .1s, max-width .4s, margin .4s; }
+  .close-mark--bar::before { inset: -13px -14px -13px -4px; }
+  /* no book open, nothing to close: the sound button has the corner */
+  .close-mark--bar:disabled, .is-shut .close-mark--bar { max-width: 0; margin-left: 0; transition: opacity .2s, visibility 0s .2s, max-width .4s, margin .4s; }
+}
+@media (max-width: 720px) { .topbar .brand { display: none; } .close-mark { gap: 5px; font-size: 10px; } .close-mark svg { width: 16px; height: 16px; } }
 
 .reopen {
   position: fixed; z-index: 6; left: 50%; bottom: 22px; transform: translate(-50%, 8px);

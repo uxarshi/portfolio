@@ -338,7 +338,7 @@
   const label = document.getElementById("pageLabel");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
-  const closeBtns = ["closeBtn", "closeMark"].map(id => document.getElementById(id));   // in the dock; on the book
+  const closeBtns = ["closeBtn", "closeMark", "closeBar"].map(id => document.getElementById(id));   // in the dock; on the book; in the top bar
   let total = flip.getPageCount();
   let last = total - 1;
 
