@@ -279,8 +279,7 @@
       all.forEach((w) => w.then(() => { if (!todo().length) ready(); }));
       Promise.all(all).then(() => { if (todo().length) lost(new Error('film not reached')); });
     }).then(() => {
-      stop.abort();
-      if (fetching === mine) fetching = null;
+      if (fetching === mine) stopFetching(); else stop.abort();
       here[name] = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
       if (film !== name || !(state === 'idle' || wanted())) return;
       video.preload = 'auto';
@@ -417,7 +416,10 @@
   }
 
   // The walk ends on her laptop and waits there for the visitor.
+  let skipping = false;
+  video.addEventListener('seeked', () => { if (skipping) arriveAtLaptop(); });
   function arriveAtLaptop() {
+    skipping = false;
     if (state !== 'walking') return;
     if (!screenInfo) { endWalk(); showWork(); return; }
     state = 'cta';
@@ -432,8 +434,17 @@
   function onWalkControl() {
     if (state === 'walking') {
       // Skip: jump to the end of the walk, where the laptop waits.
-      if (Number.isFinite(video.duration)) video.currentTime = video.duration;
-      arriveAtLaptop();
+      if (skipping) return;
+      const end = video.duration, has = video.buffered;
+      const isHere = /^blob:/.test(video.src) || (has.length && has.end(has.length - 1) > end - 0.1);
+      if (Number.isFinite(end)) video.currentTime = end;
+      if (isHere || !Number.isFinite(end)) { arriveAtLaptop(); return; }
+      // That part of the film is still on its way: no button before the laptop.
+      skipping = true;
+      video.pause();
+      waitFor();
+      patience = Math.max(patience, 6000);   // a jump takes longer than playing on
+      waitForOther();
     } else if (state === 'cta') {
       endWalk();
       moveFocus(walkStart);
@@ -442,6 +453,7 @@
 
   function endWalk() {
     state = 'idle';
+    skipping = false;
     if (fetching) fetching.wanted = false;
     stopWaiting();
     video.pause();
