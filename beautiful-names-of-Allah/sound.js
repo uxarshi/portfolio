@@ -3,6 +3,7 @@
    is played so that this moment meets the end of the page's own movement, however long that is. */
 function createBookSound({ flip, button }) {
   const LOUDNESS = .06;                               // the whole book: quiet, as if read in a still room
+  const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2 };      // but its clasp and cover are heard over the pages
   const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -55,7 +56,7 @@ function createBookSound({ flip, button }) {
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = clips[name];
     source.playbackRate.value = .97 + Math.random() * .06;
-    gain.gain.value = LOUDNESS;
+    gain.gain.value = LOUDNESS * (LOUDER[name] || 1);
     source.connect(gain).connect(ctx.destination);
     source.start();
     small.add(source);
@@ -72,7 +73,7 @@ function createBookSound({ flip, button }) {
     const lead = seconds - LAND / rate;               // below 0: join the recording part-way
     const from = Math.max(0, -lead) * rate, start = t + Math.max(0, lead);
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume * LOUDNESS, start + (from ? .06 : .01));
+    gain.gain.linearRampToValueAtTime(volume * LOUDNESS * (LOUDER[name] || 1), start + (from ? .06 : .01));
     source.connect(gain);
     if (ctx.createStereoPanner) {                     // the sound crosses the book with the page
       const pan = ctx.createStereoPanner();
@@ -101,7 +102,8 @@ function createBookSound({ flip, button }) {
     const i = flip.getCurrentPageIndex(), last = flip.getPageCount() - 1;
     const step = flip.getOrientation() === "landscape" ? 2 : 1;
     const opens = back ? i === last : i === 0;
-    const closes = back ? i <= step : i + step >= last;
+    // The Close button shuts the book from further in: the pages go over together with the cover.
+    const closes = back ? i <= step || flip.getPageCollection().getCurrentSpreadIndex() === 1 : i + step >= last;
     play(opens ? "open" : closes ? "close" : nextPage(), { seconds, side, volume: opens || closes ? .9 : .75 });
   };
   // A page being picked up by hand.
