@@ -166,7 +166,7 @@
       </div>
       ${nm.phrase && nm.phrase !== nm.english ? `<p class="nt__phrase">${nm.phrase}</p>` : ""}
       ${nm.pending
-        ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>The two source books do not include this Name, so its reflection and evidence are still to be written.</p></aside>`
+        ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>Coming soon</p></aside>`
         : `<p class="nt__summary">${nm.summary}</p>`}
     </div>
     ${folio(num, "right", `${nm.translit}`)}`, `page--nt tone-${nm.tone}`);
@@ -189,7 +189,7 @@
       </div>
       ${nm.phrase && nm.phrase !== nm.english ? `<p class="nt__phrase">${nm.phrase}</p>` : `<hr class="nc__rule">`}
       ${nm.pending
-        ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>The two source books do not include this Name, so its reflection and evidence are still to be written.</p></aside>`
+        ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>Coming soon</p></aside>`
         : `<p class="nt__summary">${nm.summary}</p>
       <aside class="evidence">
         <span class="eyebrow">Evidence</span>

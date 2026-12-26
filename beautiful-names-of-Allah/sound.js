@@ -2,7 +2,7 @@
    Every recording in sounds/ lands (page on page, or board on board) LAND seconds in. A turn
    is played so that this moment meets the end of the page's own movement, however long that is. */
 function createBookSound({ flip, button }) {
-  const LOUDNESS = .03;                               // the whole book: quiet, as if read in a still room
+  const LOUDNESS = .06;                               // the whole book: quiet, as if read in a still room
   const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
   const Ctx = window.AudioContext || window.webkitAudioContext;
