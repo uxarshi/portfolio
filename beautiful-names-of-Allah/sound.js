@@ -1,25 +1,26 @@
-/* The sounds of the book: a hard cover and thick, glossy pages.
+/* The sounds of the book: a hard cover, thick, glossy pages, and the clasp of its ribbon.
    Every recording in sounds/ lands (page on page, or board on board) LAND seconds in. A turn
    is played so that this moment meets the end of the page's own movement, however long that is. */
 function createBookSound({ flip, button }) {
   const LOUDNESS = .03;                               // the whole book: quiet, as if read in a still room
-  const LAND = .9, KEY = "beautiful-names-sound";
+  const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Ctx || !Offline) { button.hidden = true; return; }
+  if (!Ctx || !Offline) { button.hidden = true; return { cue() {} }; }
 
   let on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
   let ctx, voice, lastPage;
+  const small = new Set();                            // the clasp, heard beside the pages
   const clips = {};
 
   // Decoded ahead of time, so the first turn is not late.
   const decoder = new Offline(1, 1, 44100);
   let loading;
-  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift"].map(async name => {
+  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift", "clasp", "unclasp"].map(async name => {
     try {
-      const file = await fetch(`sounds/${name}.mp3`);
+      const file = await fetch(`sounds/${name}.mp3${VERSION}`);
       if (!file.ok) return;
       const data = await file.arrayBuffer();
       clips[name] = await new Promise((ok, no) => decoder.decodeAudioData(data, ok, no));
@@ -41,6 +42,24 @@ function createBookSound({ flip, button }) {
     voice.gain.gain.setTargetAtTime(0, t, .03);
     voice.source.stop(t + .2);
     voice = null;
+  }
+
+  // A small sound at once, over whatever else is heard.
+  function cue(name) {
+    if (!on || !ctx || !clips[name] || document.hidden) return;
+    if (ctx.state !== "running") {                    // only just woken by this very click
+      const asked = performance.now();
+      ctx.resume().then(() => { if (ctx.state === "running" && performance.now() - asked < 250) cue(name); }).catch(() => {});
+      return;
+    }
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = clips[name];
+    source.playbackRate.value = .97 + Math.random() * .06;
+    gain.gain.value = LOUDNESS;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    small.add(source);
+    source.onended = () => small.delete(source);
   }
 
   /* seconds: how long the page will take to land; side: 1 = turning from the right, -1 = from the left */
@@ -98,11 +117,13 @@ function createBookSound({ flip, button }) {
     on = !on;
     try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
     show();
-    if (!on) return ctx && hush();
+    if (!on) { small.forEach(s => s.stop()); return ctx && hush(); }
     wake();
     await load();
     play(nextPage(), { volume: .75 });
   });
   show();
   if (on) load();
+  return { cue };
 }
+createBookSound.version = new URL(document.currentScript.src).search;   // the recordings change with this file

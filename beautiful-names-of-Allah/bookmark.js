@@ -96,7 +96,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     return {
       start: "the first page", "endpaper-front": "the first page", title: "the title page",
       epigraph: "the opening verse", note: "the preface",
-      "dedication-parents": "For My Parents", "dedication-child": "For My Child"
+      "dedication-parents": "“For My Parents”", "dedication-child": "“For My Child”"
     }[at] || "the last page";
   }
 
@@ -498,9 +498,6 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     const on = isMarked();
     button.classList.toggle("is-here", on);
     button.disabled = !canMark();
-    const resume = getPages()[0].querySelector(".resume");      // on the cover, once a page has been saved
-    resume.hidden = !saved;
-    resume.querySelector("b").textContent = nameOf(place.at);
     const its = pageFor(place.at);
     getPages().forEach((p, i) => {                             // the tassel drawn at the foot of each page
       const b = p.querySelector(".keep");
@@ -723,10 +720,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     carryTo(openingHere());
   }
   button.addEventListener("click", bring);
-  wrapEl.addEventListener("click", e => { 
-    if (e.target.closest(".keep")) bring();
-    if (e.target.closest(".resume") && flip.getState() === "read") flip.flip(pageFor(place.at), "top");
-  });
+  wrapEl.addEventListener("click", e => { if (e.target.closest(".keep")) bring(); });
   // The thread in the page: caught here first, so the page beneath doesn't turn.
   const onThread = e => e.target.closest?.(".thread__grab");
   wrapEl.addEventListener("pointerdown", e => { if (onThread(e)) start(e, "cord"); }, true);
@@ -795,5 +789,8 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
       refresh();
     }, 120);
   });
-  return { refresh, label };
+  return {
+    refresh, label, nameOf: key => nameOf(base(key)),
+    savedAt: () => (saved && place.at !== "start" ? place.at : null)      // the reader's kept place, if any
+  };
 };

@@ -57,7 +57,6 @@
         <p class="cover__sub">Meaning · Reflection · Evidence</p>
         <p class="cover__foot">Ninety-Nine Names</p>
       </div>
-      <button class="resume" hidden><span>Continue from</span><b></b></button>
     </div>`, "page--cover", true);
 
   const endpaper = () => page("", "page--endpaper");
@@ -105,14 +104,16 @@
     </div>
     ${folio("vii", "right", "A Note on This Book")}`, "page--note");
 
-  // Names still to be written are dimmed in the index but stay clickable.
+  // Only the name itself is a link, not the whole row. Names still to be written are dimmed but stay clickable.
   const pendingNums = new Set(B.names.filter(nm => nm.pending).map(nm => nm.opening ? 0 : nm.n));
 
   const indexRow = ([n, ar, tr, mean]) => {
-    const inner = `<span class="ix__n">${n === 0 ? "✦" : pad(n)}</span><span class="ix__t">${tr}<em>${mean}</em></span><span class="ix__ar${n === 0 ? " ix__ar--allah" : ""}" lang="ar" dir="rtl">${ar}</span>`;
-    return target[n] != null
-      ? `<li><button class="ix__row goto${pendingNums.has(n) ? " is-pending" : ""}" data-goto="${target[n]}" aria-label="Go to ${tr}${pendingNums.has(n) ? " (not written yet)" : ""}">${inner}</button></li>`
-      : `<li><div class="ix__row is-soon">${inner}</div></li>`;
+    const live = target[n] != null, pending = pendingNums.has(n);
+    const name = live
+      ? `<button class="ix__link goto" data-goto="${target[n]}" aria-label="Go to ${tr}${pending ? " (not written yet)" : ""}">${tr}</button>`
+      : tr;
+    const inner = `<span class="ix__n">${n === 0 ? "✦" : pad(n)}</span><span class="ix__t">${name}<em>${mean}</em></span><span class="ix__ar${n === 0 ? " ix__ar--allah" : ""}" lang="ar" dir="rtl">${ar}</span>`;
+    return `<li class="ix__row${!live ? " is-soon" : pending ? " is-pending" : ""}">${inner}</li>`;
   };
 
   const indexPage = (rows, k, num) => page(`
@@ -121,7 +122,7 @@
       <header class="ix__head">
         <p class="eyebrow">Contents</p>
         <h2 class="ix__title">Index of <em>the Names</em></h2>
-        <p class="ix__lede">Tap a Name to turn to its page.</p>
+        <p class="ix__lede">Tap an underlined Name to turn to its page.</p>
       </header>` : `
       <header class="rh"><span>Index</span><span>${pad(rows[0][0])} – ${pad(rows[rows.length - 1][0])}</span></header>`}
       <ol class="ix__list">${rows.map(indexRow).join("")}</ol>
@@ -136,6 +137,7 @@
     });
   };
 
+  // Only the Arabic is under the picture: the facing page has the name in English as its heading.
   const namePlatePage = (nm, num) => page(`
     <div class="np">
       <header class="rh"><span>The Beautiful Names</span><span>${nm.opening ? "Opening" : `${pad(nm.n)} / 99`}</span></header>
@@ -145,7 +147,6 @@
       </div>
       <div class="np__name">
         <p class="np__ar" lang="ar" dir="rtl">${nm.arabic}</p>
-        <p class="np__translit">${nm.translit}${nm.english !== nm.heading ? ` <span>— ${nm.english}</span>` : ""}</p>
       </div>
       ${nm.pending ? "" : `<aside class="evidence">
         <span class="eyebrow">Evidence</span>
@@ -276,6 +277,21 @@
     curl.call(this, p.y < middle ? { x: r.left + r.pageWidth, y: middle } : p);
   };
 
+  // With one page showing, StPageFlip turns a copy of it, printed on both sides. The back is left blank.
+  const sheet = Object.getPrototypeOf(flip.getPage(0)), copyOf = sheet.newTemporaryCopy;
+  sheet.newTemporaryCopy = function () {
+    const copy = copyOf.call(this);
+    if (copy !== this) copy.getElement().classList.add("is-underside");
+    return copy;
+  };
+
+  // Opened far into the book, the cover itself swings over; StPageFlip would peel a page off it.
+  const leaves = Object.getPrototypeOf(flip.getPageCollection()), pick = leaves.getFlippingPage;
+  leaves.getFlippingPage = function (direction) {
+    const cover = singleMQ.matches && direction === 0 && flip.getCurrentPageIndex() === 0;
+    return cover ? flip.getPage(0) : pick.call(this, direction);
+  };
+
   /* Single page at ≤1024px. StPageFlip goes portrait only when the book is narrower
      than 2 × minWidth, so raise minWidth past any real width on small screens.
      Set after load: at init the library copies minWidth into the element's CSS min-width. */
@@ -285,15 +301,21 @@
   };
   setOrientation();
 
+  // A page's key, and where that page is in the layout now in use.
+  const keyHere = () => layout.keys[flip.getCurrentPageIndex()] || "cover";
+  const pageOf = key => {
+    const base = key === "blank" ? "endpaper-back" : key.replace(/-[ab]$/, "");
+    let to = layout.keys.indexOf(singleMQ.matches ? base : (key.startsWith("name-") && !/-[ab]$/.test(key) ? `${key}-a` : key));
+    if (to < 0) to = layout.keys.indexOf(base);
+    return Math.max(to, 0);
+  };
+
   // Crossing 1024px: swap to the other page set and reopen the same Name.
   singleMQ.addEventListener("change", () => {
     const single = singleMQ.matches;
-    const key = layout.keys[flip.getCurrentPageIndex()] || "cover";
-    const base = key === "blank" ? "endpaper-back" : key.replace(/-[ab]$/, "");
+    const key = keyHere();
     layout = build(single);
-    let to = layout.keys.indexOf(single ? base : (key.startsWith("name-") && !/-[ab]$/.test(key) ? `${key}-a` : key));
-    if (to < 0) to = layout.keys.indexOf(base);
-    if (to < 0) to = 0;
+    const to = pageOf(key);
 
     flip.turnToPage(0);                              // updateFromHtml reopens the old index; keep it in range
     setOrientation();
@@ -312,9 +334,11 @@
 
   const shiftEl = document.getElementById("bookShift");
   const wrapEl = document.getElementById("bookWrap");
+  const verso = document.getElementById("verso");
   const label = document.getElementById("pageLabel");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const closeBtns = ["closeBtn", "closeMark"].map(id => document.getElementById(id));   // in the dock; on the book
   let total = flip.getPageCount();
   let last = total - 1;
 
@@ -338,8 +362,12 @@
     } else label.textContent = `${i + 1} / ${total}`;
     prevBtn.disabled = i === 0;
     nextBtn.disabled = i >= last;
+    closeBtns.forEach(b => { b.disabled = i === 0 || i === last; });
     wrapEl.classList.toggle("is-closed", landscape() && (i === 0 || i === last));
     wrapEl.classList.toggle("is-back", landscape() && i === last);
+    wrapEl.classList.toggle("is-open", i > 0 && i < last);
+    wrapEl.classList.toggle("is-start", i < 2);       // on the left: the inside of the cover
+    verso.style.transform = verso.style.visibility = "";
     document.documentElement.style.setProperty("--progress", (i / last).toFixed(3));
     bookmark?.label();
   }
@@ -353,7 +381,28 @@
       wrapEl.classList.remove("is-back");
     }
     if (e.data === "read") update();
+    else requestAnimationFrame(swing);              // by then the turn has a position
   });
+
+  // With one page showing, a blank one lies on the left (.verso in styles.css). It is the inside of the
+  // cover, with any pages on it, so it moves as one with the cover, whether turned or pulled by hand.
+  let swung;
+  function swing() {
+    const turn = turning.getCalculation(), back = turn?.getDirection() === 1;
+    const at = flip.getPageCollection().getCurrentSpreadIndex();
+    if (!singleMQ.matches || !turn || turn === swung || (back ? at !== 1 : flip.getCurrentPageIndex() !== 0)) return;
+    swung = turn;
+    if (!back) wrapEl.classList.toggle("is-start", at === 0);      // opened further in, there are pages on it
+    wrapEl.classList.toggle("is-open", !back);
+    (function step() {
+      if (turning.getCalculation() !== turn) return;               // it has landed: see update()
+      const done = turn.getFlippingProgress() * 1.8, lift = back ? done : 180 - done;      // 0: open flat, 180: shut
+      verso.style.transform = `perspective(2000px) rotateY(${Math.min(lift, 90)}deg)`;
+      verso.style.visibility = lift < 90 ? "visible" : "hidden";
+      requestAnimationFrame(step);
+    })();
+  }
+  verso.addEventListener("click", () => flip.flipPrev("top"));
 
   // Index rows and "Index" links: StPageFlip forwards taps on <button> elements.
   bookEl.addEventListener("click", e => {
@@ -390,7 +439,7 @@
   // right half turns forward, left half turns back.
   let tap = null;
   bookEl.addEventListener("touchstart", e => {
-    tap = e.touches.length === 1 && !e.target.closest(".goto, .keep, .resume")
+    tap = e.touches.length === 1 && !e.target.closest(".goto, .keep")
       ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() }
       : null;
   }, { passive: true });
@@ -417,6 +466,19 @@
     else document.documentElement.requestFullscreen?.()?.catch?.(() => {});
   });
 
+  // Phones are portrait only: held sideways, a message covers the book until the phone is
+  // turned back. Tablets are taller than 500px on their side, so they are left alone.
+  const sideways = matchMedia("(orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
+  const rotate = document.getElementById("rotate");
+  const askToRotate = () => {
+    if (sideways.matches && !rotate.open) rotate.showModal();
+    else if (!sideways.matches && rotate.open) rotate.close();
+  };
+  rotate.addEventListener("cancel", e => e.preventDefault());
+  rotate.addEventListener("close", askToRotate);      // a second Back press can still close it
+  sideways.addEventListener("change", askToRotate);
+  askToRotate();
+
   // Deep link for previews: index.html#p=5
   const m = location.hash.match(/p=(\d+)/);
   if (m) flip.turnToPage(Math.min(+m[1], last));
@@ -428,7 +490,10 @@
     button: document.getElementById("markBtn"),
     getKeys: () => layout.keys, getPages: () => pageEls
   });
-  createBookSound({ flip, button: document.getElementById("soundBtn") });
+  const sound = createBookSound({ flip, button: document.getElementById("soundBtn") });
+  const closing = createClosing({ flip, buttons: closeBtns, keyHere, pageOf, nameOf: bookmark.nameOf, savedAt: bookmark.savedAt, viaFirstPage: () => singleMQ.matches, hear: sound.cue });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("no-anim")));
-  setTimeout(() => document.getElementById("hint").classList.add("is-hidden"), 5000);
+  // The book is found tied, unless a link leads to one of its pages. The hint waits until it is open.
+  const hideHint = () => setTimeout(() => document.getElementById("hint").classList.add("is-hidden"), 5000);
+  if (flip.getCurrentPageIndex()) hideHint(); else closing.startTied().then(hideHint);
 })();

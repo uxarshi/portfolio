@@ -853,14 +853,6 @@ a:hover { color: var(--accent); }
   line-height: 1.6;
   color: #E3CFA3;
 }
-.wk-heart-peace {
-  margin: 0 0 12px;
-  font-family: 'Petrona', Georgia, serif;
-  font-size: 24px;
-  font-style: italic;
-  line-height: 1.35;
-  text-wrap: balance;
-}
 .wk-heart-lede {
   margin: 0 0 28px;
   font-size: 18px;
