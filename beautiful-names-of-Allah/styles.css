@@ -117,13 +117,13 @@ body::before {
 .tassel-defs { position: absolute; }
 .tassel, .tassel-free { border: 0; padding: 0; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tassel {
-  position: absolute; z-index: -1; display: grid; justify-content: center;
+  position: absolute; z-index: -1;
   left: 51.35%; top: calc(100% - 14px); width: 44px; height: 98px;
   margin-left: -22px;                            /* lines up with the thread on the page */
   transition: left .95s cubic-bezier(.45, .05, .2, 1);
 }
 .tassel svg {
-  display: block; height: 100%; width: auto;
+  position: absolute; inset: 0; width: 100%; height: 100%;      /* it centres itself; Safari misplaces a drawing of automatic width */
   transform-origin: 50% 0;
   filter: drop-shadow(2px 4px 3px rgba(60, 40, 20, .3));
   animation: tassel-sway 5s ease-in-out infinite alternate;
