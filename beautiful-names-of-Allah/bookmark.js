@@ -529,8 +529,9 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   const canMark = () => !isClosed() && opening() > getKeys().findLastIndex(k => k.startsWith("index"));
   const isMarked = () => !isClosed() && pageFor(place.at) === opening();
   const hasPlace = () => saved && place.at !== "start";
-  // Before the first Name, with no bookmark kept, the button in the dock only says so: a small
-  // note above it, until the next press or page turn, or for five seconds.
+  // Before the first Name there is nothing to mark. The button in the dock leads to the bookmark
+  // kept, or else only says there is none: a small note above it, until the next press or page
+  // turn, or for five seconds.
   const tip = $("markTip");
   let fading, saidOn;
   function quiet() { clearTimeout(fading); tip.classList.remove("is-on"); }
@@ -542,10 +543,11 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   }
   addEventListener("pointerdown", e => { if (!button.contains(e.target)) quiet(); }, true);
   function label() {
-    const none = !canMark() && !isClosed() && !hasPlace(), on = isMarked() && !none;
+    const before = !canMark() && !isClosed(), none = before && !hasPlace(), away = before && !none && !isMarked();
+    const on = away || (isMarked() && !none), go = `Go to your bookmark, at ${nameOf(place.at)}`;
     if (!none || opening() !== saidOn) quiet();
     button.classList.toggle("is-here", on);
-    button.disabled = !canMark() && !none;
+    button.disabled = isClosed();
     button.setAttribute("aria-disabled", none);                // it still looks out of use, but says why
     const its = pageFor(place.at);
     getPages().forEach((p, i) => {                             // the tassel drawn at the foot of each page
@@ -554,8 +556,8 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
       b.classList.toggle("is-here", i === its);
       b.setAttribute("aria-label", i === its ? "Bookmark: on this page" : "Bookmark this page");
     });
-    button.setAttribute("aria-label", on ? "Bookmark: on this page" : "Bookmark this page");
-    button.title = none ? "" : on ? "Your bookmark is here" : "Bookmark this page (B)";
+    button.setAttribute("aria-label", away ? go : on ? "Bookmark: on this page" : "Bookmark this page");
+    button.title = none ? "" : away ? go : on ? "Your bookmark is here" : "Bookmark this page (B)";
     if (flip.getState() === "read" && !place.loose) { threads().forEach(t => t.classList.toggle("is-here", isHere())); }
     home.setAttribute("aria-label", isHere()
       ? "Bookmark, on this page. Drag it to move it."
@@ -771,7 +773,11 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     if (isMarked()) { say("Your bookmark is already here."); if (isHere()) stir(homeJoint(), 9); return; }
     carryTo(openingHere());
   }
-  button.addEventListener("click", () => button.getAttribute("aria-disabled") === "true" ? sayNone() : bring());
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") sayNone();
+    else if (canMark()) bring();
+    else if (!drag && !tucking) press(false);                  // to the page it marks
+  });
   wrapEl.addEventListener("click", e => { if (e.target.closest(".keep")) bring(); });
   // The thread in the page: caught here first, so the page beneath doesn't turn.
   const onThread = e => e.target.closest?.(".thread__grab");
