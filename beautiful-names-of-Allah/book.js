@@ -364,7 +364,6 @@
     nextBtn.disabled = i >= last;
     closeBtns.forEach(b => { b.disabled = i === 0 || i === last; });
     wrapEl.classList.toggle("is-closed", landscape() && (i === 0 || i === last));
-    wrapEl.classList.toggle("is-back", landscape() && i === last);
     wrapEl.classList.toggle("is-open", i > 0 && i < last);
     wrapEl.classList.toggle("is-start", i < 2);       // on the left: the inside of the cover
     verso.style.transform = verso.style.visibility = "";
@@ -378,7 +377,6 @@
     if (e.data === "flipping") {
       const i = flip.getCurrentPageIndex();
       if (i === 0 || i === last) setShift(i, true);
-      wrapEl.classList.remove("is-back");
     }
     if (e.data === "read") update();
     else requestAnimationFrame(swing);              // by then the turn has a position

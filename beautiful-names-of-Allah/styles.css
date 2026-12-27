@@ -113,14 +113,14 @@ body::before {
 
 /* ---------- bookmark ----------
    The tassel hangs from the foot of the spine. It can be dragged anywhere and stays where it
-   is left, until a page is turned over it. On one-page screens the spine is the left edge (bookmark.js). */
+   is left, until a page is turned over it. On one-page screens the spine is the left edge (bookmark.js).
+   --half: the side of the spine it hangs on. 1: the right; -1: the left, once its page has been turned. */
 .tassel-defs { position: absolute; }
 .tassel, .tassel-free { border: 0; padding: 0; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tassel {
   position: absolute; z-index: -1;
-  left: 51.35%; top: calc(100% - 14px); width: 44px; height: 98px;
+  left: calc(50% + 1.35% * var(--half, 1)); top: calc(100% - 14px); width: 44px; height: 98px;
   margin-left: -22px;                            /* lines up with the thread on the page */
-  transition: left .95s cubic-bezier(.45, .05, .2, 1);
 }
 .tassel svg {
   position: absolute; inset: 0; width: 100%; height: 100%;      /* it centres itself; Safari misplaces a drawing of automatic width */
@@ -128,8 +128,6 @@ body::before {
   filter: drop-shadow(2px 4px 3px rgba(60, 40, 20, .3));
   animation: tassel-sway 5s ease-in-out infinite alternate;
 }
-.is-back .tassel { left: 48.65%; }
-.no-anim .tassel { transition: none; }
 .tassel:hover svg, .tassel.is-held svg { animation-play-state: paused; }
 .tassel:hover svg { filter: drop-shadow(2px 4px 3px rgba(60, 40, 20, .3)) brightness(1.08); }
 .tassel.is-away { opacity: 0; pointer-events: none; }

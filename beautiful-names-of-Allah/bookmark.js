@@ -3,6 +3,7 @@
    anywhere and follows the hand. Its top never moves and its length never changes.
    Wherever it is let go, it stays, and a page turned onto it covers it there. Turn the page
    it lies on, and it slips into the fold: the tassel hangs from the foot of the spine.
+   Under other pages it keeps to the half of the book its page is in, and the middle stops it.
    book.js starts it and tells it when the pages change. The page it marks is remembered in
    this browser only. */
 window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, button }) => {
@@ -50,10 +51,21 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     return { left: r.left + inset, right: r.right - inset, top: r.top, bottom: r.bottom };
   }
   const overBook = p => { const r = bookRect(); return p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom; };
+  // Which half of the book the ribbon's page is in, with page i open. -1: the left, as it has been
+  // turned; 1: the right, as it is open or still to come. One-page screens show only the right.
+  const halfAt = i => (isWide() && pageFor(place.at) < right(i) ? -1 : 1);
+  // The same while a page turns: from one to the other, while that page hides the thread lying by the fold.
+  function half() {
+    const now = halfAt(flip.getCurrentPageIndex()), c = flip.getFlipController(), turning = isWide() && c.getCalculation();
+    if (!turning) return now;
+    const t = clamp((turning.getFlippingProgress() - 50) / 45, 0, 1), to = getPages().indexOf(c.bottomPage?.getElement());
+    return to < 0 ? now : now + (halfAt(to) - now) * t * t * (3 - 2 * t);
+  }
+  const hang = () => home.style.setProperty("--half", half());      // where the tassel at the foot of the spine goes (styles.css)
   // Where the tassel hangs when it is in the book: at the foot of the spine.
   function homeJoint() {
     const s = sheet();
-    return { x: s.x + s.side * s.w * (isWide() ? .027 : .055), y: s.y + s.h - 14 + 34 * scale() };
+    return { x: s.x + s.w * (isWide() ? .027 * half() : .055), y: s.y + s.h - 14 + 34 * scale() };
   }
   // The same line as evenly spaced points.
   function even(pts, n = LINKS) {
@@ -129,11 +141,12 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   const threads = () => getPages().map(p => p.querySelector(".thread")).filter(Boolean);
   const lifted = on => threads().forEach(t => t.classList.toggle("is-lifted", on));
   // The same resting line, on the page now open, measured on the screen: top of the spine first.
+  // In the left half it is mirrored, from the same fixed top.
   function restingLine() {
-    const s = sheet(), full = measure(pathFor());
+    const s = sheet(), full = measure(pathFor()), h = half();
     return Array.from({ length: 121 }, (_, k) => {
       const q = rule.getPointAtLength(full * k / 120);
-      return onSheet(s, q.x, q.y);
+      return onSheet({ ...s, side: 1 }, h * q.x + (s.side - h) * .5 * (1 - k / 120), q.y);
     });
   }
   function atRest() {
@@ -201,6 +214,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   }
   // "book": lying in its page. "loose": out, and can be picked up. "moving": on its way.
   function show(how) {
+    hang();
     free.hidden = how !== "loose";
     layer.style.clipPath = "";
     layer.classList.toggle("is-on", how !== "book");
@@ -240,6 +254,25 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     world.createJoint(new RevoluteJoint({}, hand, held, V(d.spot)));
     const reach = d.by === "cord" ? long * (1 - d.k / LINKS) * .985 : long * .985 + d.grip;
     sim = { world, m, links, tassel, hand, reach, edge: d.under, to: { ...d.spot }, clock: performance.now(), still: 0, rest: 0 };
+    if (d.under === "b" && isWide()) wallOff(d.by === "cord" ? 0 : d.grip);
+  }
+  // Hanging out of the foot of the book, it keeps to its half: a wall stands along the middle.
+  function wallOff(grip) {
+    const { Vec2, Box, Polygon, RevoluteJoint } = window.planck, { world, m, links, tassel } = sim;
+    const h = half(), x = sheet().x, foot = covered().b, s = scale(), u = s / m, LINK = 2, TASSEL = 4;
+    const solid = (body, shape, is, meets) => body.createFixture({ shape, density: 0, friction: 0, restitution: 0, filterCategoryBits: is, filterMaskBits: meets });
+    // Below the book it stops the thread too, which may cross under the pages.
+    [[foot, LINK], [foot - 500, TASSEL]].forEach(([y, stops]) =>
+      solid(world.createBody({ type: "static", position: new Vec2((x - h * 300) / m, (y + 500) / m) }), new Box(300 / m, 500 / m), 1, stops));
+    links.forEach(q => solid(q, new Box(.25, u, new Vec2(.25, 0)), LINK, 1));
+    solid(tassel, new Polygon([[0, -7.5], [74, -11], [74, 11], [0, 7.5]].map(([x, y]) => new Vec2(x * u, y * u))), TASSEL, 1);
+    // The tassel swings up to level and no further, or it could come to rest leaning on the wall, end up.
+    // This goes where its top goes, and never turns.
+    const level = world.createBody({ type: "dynamic", position: tassel.getPosition(), fixedRotation: true, linearDamping: 3.5 });
+    level.setMassData({ mass: .14, center: new Vec2(0, 0), I: 0 });
+    const tilt = turn(Math.PI / 2, tassel.getAngle());
+    world.createJoint(new RevoluteJoint({ enableLimit: true, lowerAngle: Math.min(-1.6 - tilt, 0), upperAngle: Math.max(1.6 - tilt, 0) }, level, tassel, tassel.getPosition()));
+    sim.middle = { h, x: x + h * (Math.hypot(grip, 8 * s) + 4 * s) };      // how near the hand can come: what it holds has room to turn
   }
   // As far as the thread lets it go, and never off the screen.
   function reachable(p) {
@@ -260,6 +293,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
       y = Math.min(Math.max(y, c.b + 22 * scale()), a.y + far);
       const most = Math.sqrt(Math.max(0, far ** 2 - (y - a.y) ** 2));
       x = clamp(x, a.x - most, a.x + most);
+      if (sim.middle) x = sim.middle.h < 0 ? Math.min(x, sim.middle.x) : Math.max(x, sim.middle.x);
     }
     return { x, y };
   }
@@ -390,7 +424,6 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     cancelAnimationFrame(tucking.id);
     tucking = null;
     layThread(place.at);
-    home.getAnimations().forEach(m => m.finish());
     show("book");
   }
   function tuck(seen = true) {                                 // seen: it starts from the pages now open
@@ -477,6 +510,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   let watching = 0;
   function watch() {
     cancelAnimationFrame(watching);
+    hang();
     if (flip.getState() === "read") { endTuck(); if (undo) untuck(); arrive(); nudge(); return label(); }
     const c = flip.getFlipController();
     threads().forEach(t => {
@@ -610,7 +644,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   }
 
   // Between other pages, the thread is held where it leaves the fold at the foot of the book.
-  // Only the end below that point swings, following the hand from side to side.
+  // Only the end below that point swings, following the hand, as far as the middle of the book.
   function swing(from) {
     const was = { rope: [...rope], tail }, foot = covered().b, k = Math.max(1, was.rope.findIndex(q => q.y <= foot));
     const a = was.rope[k - 1], b = was.rope[k], pin = mix(a, b, clamp((a.y - foot) / (a.y - b.y || 1), 0, 1));
@@ -619,6 +653,8 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
       const x = q.x - c.x, y = q.y - c.y;
       return { x: c.x + x * Math.cos(t) + y * Math.sin(t), y: c.y - x * Math.sin(t) + y * Math.cos(t) };
     };
+    const s = scale(), h = isWide() ? half() : 0;
+    const inward = Math.asin(clamp((Math.abs(pin.x - sheet().x) - 11 * s) / (dist(pin, was.rope[0]) + 76 * s), 0, .8));
     let now = 0, goal = 0, id = 0;
     const next = () => {
       id = 0;
@@ -633,6 +669,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     };
     return x => {
       goal = Math.asin(clamp((x - from) / arm, -.8, .8));
+      if (h) goal = h < 0 ? Math.min(goal, inward) : Math.max(goal, -inward);
       id ||= requestAnimationFrame(next);
     };
   }
@@ -807,8 +844,8 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   /* ---------- start, and keep up with the book ---------- */
   function refresh() {
     endStir(); endGlide(); endTuck(); stopMoving();
-    // The page size may just have changed: let the tassel land before measuring the thread.
-    [home, shift].forEach(el => el.getAnimations().forEach(m => m.finish()));
+    // The page size may just have changed: let the book land before measuring the thread.
+    shift.getAnimations().forEach(m => m.finish());
     undo = null;
     if (place.loose) {
       long = span(atRest().rope);
