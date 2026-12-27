@@ -477,7 +477,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   let watching = 0;
   function watch() {
     cancelAnimationFrame(watching);
-    if (flip.getState() === "read") { endTuck(); if (undo) untuck(); arrive(); return label(); }
+    if (flip.getState() === "read") { endTuck(); if (undo) untuck(); arrive(); nudge(); return label(); }
     const c = flip.getFlipController();
     threads().forEach(t => {
       const page = t.closest(".page");
@@ -533,7 +533,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
 
   /* ---------- putting it in, taking it out ---------- */
   function save() {
-    saved = true;
+    saved = true; swaying?.cancel();
     try { localStorage.setItem(STORE, JSON.stringify({ at: place.at })); } catch {}
   }
   function putIn(at, message = true) {
@@ -773,6 +773,37 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     if (onThread(e) && e.pointerType === "mouse" && !e.buttons) stir({ x: e.clientX, y: e.clientY }, e.movementX < 0 ? -7 : 7);
   });
 
+  /* ---------- the first Name a reader lands on ---------- */
+  // The little tassel at the page's top corner sways left and right once, to show that it can be pressed.
+  // It turns to gold meanwhile, and a glint runs across it. It waits until the page has been still for a
+  // moment. Only ever once, and not for a reader who has kept a bookmark.
+  const NUDGED = "beautiful-names-nudged";
+  let nudged = false, settling, swaying;
+  try { nudged = !!localStorage.getItem(NUDGED); } catch {}
+  function nudge() {
+    clearTimeout(settling);
+    if (nudged || saved || calm.matches) return;
+    const here = opening();
+    settling = setTimeout(() => {
+      const icon = getPages()[opening()]?.querySelector(".keep svg");
+      if (nudged || saved || !icon || opening() !== here || flip.getState() !== "read" || document.hidden) return;
+      if (isClosed() || !openingHere().startsWith("name-")) return;
+      nudged = true;
+      try { localStorage.setItem(NUDGED, "1"); } catch {}
+      const at = (offset, turn, gold) => ({
+        offset, transform: `rotate(${turn}deg)`, fillOpacity: gold, easing: "ease-in-out",
+        filter: `drop-shadow(0 0 ${3 * gold}px rgba(214, 170, 80, ${.9 * gold}))`
+      });
+      swaying = icon.animate([at(0, 0, 0), at(.24, 16, 1), at(.62, -16, 1), at(.86, 0, 1), at(1, 0, 0)], 1750);      // to the left, to the right, and still
+      const glint = () => {                                    // the gold's bright band, from one side to the other
+        if (swaying.playState !== "running") return;
+        $("tasselShine").setAttribute("gradientTransform", `translate(${20 * clamp((swaying.currentTime - 280) / 1050, 0, 1) - 10})`);
+        requestAnimationFrame(glint);
+      };
+      glint();
+    }, 700);
+  }
+
   /* ---------- start, and keep up with the book ---------- */
   function refresh() {
     endStir(); endGlide(); endTuck(); stopMoving();
@@ -795,7 +826,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     const s = JSON.parse(localStorage.getItem(STORE));
     if (typeof s?.at === "string") { place = { at: s.at }; saved = true; }
   } catch {}
-  refresh();
+  refresh(); nudge();
   let resizeTimer;
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);

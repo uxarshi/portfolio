@@ -434,26 +434,53 @@
       nm.english === nm.heading ? nm.heading : `${nm.heading}, ${nm.english}`;
   });
 
-  // StPageFlip ignores a touch shorter than its 250ms hold (it only turns on a drag),
+  // StPageFlip ignores a touch shorter than its 250ms hold (it only turns on a drag or a level swipe),
   // so a quick, still tap does nothing on phones. Treat it like a click:
-  // right half turns forward, left half turns back.
-  let tap = null;
+  // right half turns forward, left half turns back. It ignores swipes that start on a link, too.
+  let finger = null;                                  // the touch on the page, and how far it has moved
+  const swiped = () => Math.abs(finger.dx) > Math.max(30, Math.abs(finger.dy) / 2);
+  const follow = e => {
+    if (!finger) return;
+    finger.dx = e.changedTouches[0].clientX - finger.x;
+    finger.dy = e.changedTouches[0].clientY - finger.y;
+  };
   bookEl.addEventListener("touchstart", e => {
-    tap = e.touches.length === 1 && !e.target.closest(".goto, .keep")
-      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() }
+    const t = e.touches[0];
+    finger = e.touches.length === 1
+      ? { x: t.clientX, y: t.clientY, dx: 0, dy: 0, at: Date.now(), link: e.target.matches("a, button") }
       : null;
   }, { passive: true });
+  bookEl.addEventListener("touchmove", follow, { passive: true });
   bookEl.addEventListener("touchend", e => {
-    if (!tap) return;
-    const t = e.changedTouches[0];
-    const still = Math.hypot(t.clientX - tap.x, t.clientY - tap.y) < 12;
-    const quick = Date.now() - tap.at < 250;
-    tap = null;
-    if (!still || !quick || flip.getState() !== "read") return;
+    follow(e);
+    if (!finger || flip.getState() !== "read") return;
+    const { x, dx, dy, at, link } = finger, quick = Date.now() - at < 250;
     const r = bookEl.getBoundingClientRect();
-    if (t.clientX > r.left + r.width / 2) flip.flipNext("top");
-    else flip.flipPrev("top");
+    let forward;
+    if (swiped() && (link || (quick && Math.abs(dy) >= 60))) forward = dx < 0;
+    else if (quick && Math.hypot(dx, dy) < 12 && !e.target.closest(".goto, .keep")) forward = x + dx > r.left + r.width / 2;
+    else return;                                      // StPageFlip's to handle
+    finger = null;
+    if (forward) flip.flipNext("top"); else flip.flipPrev("top");
   });
+  addEventListener("touchend", () => { finger = null; });      // heard after StPageFlip's own, which was added first
+
+  // With one page showing, StPageFlip misreads all but the quickest swipes: it goes by where the finger is,
+  // not where it is heading, and a page falls back unless it is pulled right off the screen.
+  // There the swipe itself decides, however slow it is.
+  const sideOf = turning.getDirectionByPoint, letGo = turning.stopMove;
+  turning.getDirectionByPoint = function (p) {
+    const heading = singleMQ.matches && finger && (this.getState() === "user_fold" ? finger.dx : swiped());
+    return heading ? +(finger.dx > 0) : sideOf.call(this, p);        // 1: back, 0: forward
+  };
+  turning.stopMove = function () {
+    const turn = this.getCalculation();
+    if (!turn && this.getState() === "user_fold") return this.setState("read");      // pulled past the last page
+    if (!turn || !finger || !singleMQ.matches) return letGo.call(this);
+    const { pageWidth, height } = this.getBoundsRect();
+    const turns = swiped() && +(finger.dx > 0) === turn.getDirection();
+    this.animateFlippingTo(turn.getPosition(), { x: turns ? -pageWidth : pageWidth, y: turn.getCorner() === "bottom" ? height : 0 }, turns);
+  };
 
   prevBtn.addEventListener("click", () => flip.flipPrev());
   nextBtn.addEventListener("click", () => flip.flipNext());
@@ -490,10 +517,10 @@
     button: document.getElementById("markBtn"),
     getKeys: () => layout.keys, getPages: () => pageEls
   });
-  const sound = createBookSound({ flip, button: document.getElementById("soundBtn") });
+  const sound = createBookSound({ flip, button: document.getElementById("soundBtn"), card: document.getElementById("soundAsk") });
   const closing = createClosing({ flip, buttons: closeBtns, keyHere, pageOf, nameOf: bookmark.nameOf, savedAt: bookmark.savedAt, viaFirstPage: () => singleMQ.matches, hear: sound.cue });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("no-anim")));
   // The book is found tied, unless a link leads to one of its pages. The hint waits until it is open.
   const hideHint = () => setTimeout(() => document.getElementById("hint").classList.add("is-hidden"), 5000);
-  if (flip.getCurrentPageIndex()) hideHint(); else closing.startTied().then(hideHint);
+  if (flip.getCurrentPageIndex()) hideHint(); else { closing.startTied().then(hideHint); sound.ask(); }
 })();

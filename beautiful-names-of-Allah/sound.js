@@ -1,14 +1,14 @@
 /* The sounds of the book: a hard cover, thick, glossy pages, and the clasp of its ribbon.
    Every recording in sounds/ lands (page on page, or board on board) LAND seconds in. A turn
    is played so that this moment meets the end of the page's own movement, however long that is. */
-function createBookSound({ flip, button }) {
+function createBookSound({ flip, button, card }) {
   const LOUDNESS = .06;                               // the whole book: quiet, as if read in a still room
   const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2 };      // but its clasp and cover are heard over the pages
   const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Ctx || !Offline) { button.hidden = true; return { cue() {} }; }
+  if (!Ctx || !Offline) { button.hidden = true; return { cue() {}, ask() {} }; }
 
   let on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
@@ -111,21 +111,42 @@ function createBookSound({ flip, button }) {
     if (e.data === "user_fold") play("lift", { volume: .8 });
   });
 
+  let asking = false;                                // while the card is waiting for an answer
   function show() {
-    button.setAttribute("aria-pressed", on);
-    button.title = on ? "Turn sound off" : "Turn sound on";
+    const lit = on && !asking;
+    button.setAttribute("aria-pressed", lit);
+    button.title = lit ? "Turn sound off" : "Turn sound on";
   }
-  button.addEventListener("click", async () => {
-    on = !on;
+  function keep(yes) {
+    on = yes; asking = false;
     try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
+    card.classList.remove("is-up");
     show();
+  }
+  async function set(yes) {
+    keep(yes);
     if (!on) { small.forEach(s => s.stop()); return ctx && hush(); }
     wake();
     await load();
     play(nextPage(), { volume: .75 });
-  });
+  }
+  button.addEventListener("click", () => set(asking || !on));
+
+  // A first visit: once the closed book has been seen, a small card rises and asks about the sound.
+  // It is asked only once. Opening the book without answering leaves the sound on.
+  function ask() {
+    try { if (localStorage.getItem(KEY)) return; } catch {}
+    asking = true;
+    show();
+    setTimeout(() => { if (asking) card.classList.add("is-up"); }, 1200);
+  }
+  const [no, yes] = card.querySelectorAll("button");
+  no.addEventListener("click", () => set(false));
+  yes.addEventListener("click", () => set(true));
+  flip.on("changeState", e => { if (asking && e.data === "flipping") keep(true); });
+
   show();
   if (on) load();
-  return { cue };
+  return { cue, ask };
 }
 createBookSound.version = new URL(document.currentScript.src).search;   // the recordings change with this file

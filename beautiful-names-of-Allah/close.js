@@ -138,6 +138,15 @@ window.createClosing = ({ flip, buttons, keyHere, pageOf, nameOf, savedAt, viaFi
   buttons.forEach(b => b.addEventListener("click", () => { pressed = b; close(); }));
   reopen.addEventListener("click", () => open(left));
   tie.addEventListener("click", () => { if (state === "tied") open(FIRST); });      // not while tying: it may be one tap too many on the way back
+  // A swipe to the left opens it too, as it would turn any page.
+  let touch;
+  tie.addEventListener("touchstart", e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  tie.addEventListener("touchend", e => {
+    if (!touch) return;
+    const { clientX, clientY } = e.changedTouches[0], left = touch.clientX - clientX;
+    if (left > 30 && left > Math.abs(clientY - touch.clientY)) open(FIRST);
+    touch = null;
+  });
   // C closes it and goes back to the same place; the right arrow turns the cover. Heard first, so no other key turns a page while it is closed.
   addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
