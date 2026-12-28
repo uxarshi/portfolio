@@ -863,6 +863,26 @@ em { font-style: italic; }
   .ask:not(.is-up) { opacity: 0; }
 }
 
+/* ---------- a shortcut on the home screen ---------- */
+.ask--home { flex-wrap: wrap; justify-content: flex-end; gap: 12px 4px; width: min(350px, calc(100vw - 24px)); padding: 16px; }
+.ask--home[hidden], .ask--home [hidden] { display: none; }
+.reopen ~ .ask.ask--home { --up: 16px; }           /* the closed book's button is not there when this rises */
+.ask__icon { flex: none; width: 52px; height: 52px; margin-right: 10px; border-radius: 12px; box-shadow: 0 4px 10px -4px rgba(20, 30, 26, .6); }
+.ask--home .ask__text { flex: 1 1 calc(100% - 70px); margin: 0; outline: none; text-wrap: balance; }      /* the buttons go below */
+.ask__steps {
+  flex: 0 0 100%; padding: 12px 0 0; list-style: none; counter-reset: step;
+  border-top: 1px solid var(--line); font-family: var(--serif); font-size: 16px; line-height: 1.4; color: var(--ink-soft);
+  animation: steps-in .45s ease-out;
+}
+.ask__steps li { position: relative; padding-left: 26px; counter-increment: step; }
+.ask__steps li + li { margin-top: 8px; }
+.ask__steps li::before { content: counter(step); position: absolute; left: 2px; font-family: var(--serif-display); font-size: 19px; line-height: 1.2; color: var(--accent); }
+.ask__steps b { font-weight: 500; color: var(--ink); white-space: nowrap; }
+.ask__steps svg { width: 19px; height: 19px; vertical-align: -4px; fill: none; stroke: var(--green); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ask__steps .dots { stroke-width: 3.4; }
+@keyframes steps-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .ask__steps { animation: none; } }
+
 /* ---------- "rotate your phone" message ---------- */
 .rotate {
   margin: auto; width: min(340px, calc(100vw - 40px)); max-height: calc(100dvh - 24px);

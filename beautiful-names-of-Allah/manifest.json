@@ -1,0 +1,13 @@
+{
+  "name": "The Beautiful Names of Allah",
+  "short_name": "99 Names",
+  "start_url": "./",
+  "display": "browser",
+  "theme_color": "#1f3833",
+  "icons": [
+    { "src": "icon/home-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon/home-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon/home-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon/home-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
