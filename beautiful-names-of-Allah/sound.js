@@ -3,12 +3,13 @@
    is played so that this moment meets the end of the page's own movement, however long that is. */
 function createBookSound({ flip, button, card }) {
   const LOUDNESS = .06;                               // the whole book: quiet, as if read in a still room
-  const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2 };      // but its clasp and cover are heard over the pages
+  const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2, sparkle: 1.5 };      // but its clasp, its cover and the sparkle of the stars are heard over the pages
+  let quiet = false;                                  // while a page turns unheard (quietly)
   const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if (!Ctx || !Offline) { button.hidden = true; return { cue() {}, ask() {} }; }
+  if (!Ctx || !Offline) { button.hidden = true; return { cue() {}, ask() {}, quietly: turn => turn() }; }
 
   let on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
@@ -19,7 +20,7 @@ function createBookSound({ flip, button, card }) {
   // Decoded ahead of time, so the first turn is not late.
   const decoder = new Offline(1, 1, 44100);
   let loading;
-  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift", "clasp", "unclasp"].map(async name => {
+  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift", "clasp", "unclasp", "sparkle"].map(async name => {
     try {
       const file = await fetch(`sounds/${name}.mp3${VERSION}`);
       if (!file.ok) return;
@@ -65,7 +66,7 @@ function createBookSound({ flip, button, card }) {
 
   /* seconds: how long the page will take to land; side: 1 = turning from the right, -1 = from the left */
   function play(name, { seconds = LAND, volume = 1, side = 0 } = {}) {
-    if (!on || !ctx || !clips[name] || document.hidden) return;
+    if (quiet || !on || !ctx || !clips[name] || document.hidden) return;
     hush();
     const source = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime + .005;
     source.buffer = clips[name];
@@ -147,6 +148,7 @@ function createBookSound({ flip, button, card }) {
 
   show();
   if (on) load();
-  return { cue, ask };
+  const quietly = turn => { quiet = true; try { turn(); } finally { quiet = false; } };
+  return { cue, ask, quietly };
 }
 createBookSound.version = new URL(document.currentScript.src).search;   // the recordings change with this file

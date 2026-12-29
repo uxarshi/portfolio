@@ -61,6 +61,9 @@
 
   const endpaper = () => page("", "page--endpaper");
 
+  // Paragraphs may split a long word at the end of a line. "Allah" is never split, nor any word that holds it (Allah’s, Allahu, Alhamdulillah).
+  const whole = text => text.replace(/\p{L}*llah(?:[’‘']?\p{L})*/gu, '<span class="whole">$&</span>');
+
   const titlePage = () => page(`
     <div class="title-page">
       ${plate("title-plate", "sand", "rect", "title-page__plate")}
@@ -100,7 +103,7 @@
         </div>
         ${plate("note-medallion", "olive", "circle", "note__plate")}
       </header>
-      ${B.note.map((p, i) => `<p class="${i === 0 ? "note__lede" : "note__p"}">${p}</p>`).join("")}
+      ${B.note.map((p, i) => `<p class="${i === 0 ? "note__lede" : "note__p"}">${whole(p)}</p>`).join("")}
     </div>
     ${folio("vii", "right", "A Note on This Book")}`, "page--note");
 
@@ -167,7 +170,7 @@
       ${nm.phrase && nm.phrase !== nm.english ? `<p class="nt__phrase">${nm.phrase}</p>` : ""}
       ${nm.pending
         ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>Coming soon</p></aside>`
-        : `<p class="nt__summary">${nm.summary}</p>`}
+        : `<p class="nt__summary">${whole(nm.summary)}</p>`}
     </div>
     ${folio(num, "right", `${nm.translit}`)}`, `page--nt tone-${nm.tone}`);
 
@@ -190,7 +193,7 @@
       ${nm.phrase && nm.phrase !== nm.english ? `<p class="nt__phrase">${nm.phrase}</p>` : `<hr class="nc__rule">`}
       ${nm.pending
         ? `<aside class="nt__pending"><span class="eyebrow">Study notes</span><p>Coming soon</p></aside>`
-        : `<p class="nt__summary">${nm.summary}</p>
+        : `<p class="nt__summary">${whole(nm.summary)}</p>
       <aside class="evidence">
         <span class="eyebrow">Evidence</span>
         <blockquote>${nm.reference}</blockquote>
@@ -301,6 +304,10 @@
   };
   setOrientation();
 
+  // The lines of each paragraph (lines.js).
+  const lines = createLines({ isStill: () => flip.getState() === "read" });
+  lines.watch(pageEls);
+
   // A page's key, and where that page is in the layout now in use.
   const keyHere = () => layout.keys[flip.getCurrentPageIndex()] || "cover";
   const pageOf = key => {
@@ -325,6 +332,7 @@
     wireImages(tmp);
     pageEls = items;
     flip.updateFromHtml(items);
+    lines.watch(items);
     total = flip.getPageCount();
     last = total - 1;
     flip.turnToPage(to);
@@ -411,11 +419,13 @@
   });
   document.getElementById("indexBtn").addEventListener("click", () => flip.flip(INDEX_START, "top"));
 
-  // "A Divine Pick": opens a written Name at random. Every written Name
+  // "Pick for me!": opens a written Name at random. Every written Name
   // comes up once before any repeats; Names still to be written are left out.
   let waiting = [];
-  document.getElementById("reflectBtn").addEventListener("click", () => {
-    if (flip.getState() !== "read") return;
+  const reflectBtn = document.getElementById("reflectBtn"), reflectNote = document.getElementById("reflectNote");
+  const stars = createPick({ button: reflectBtn, note: reflectNote, hear: name => sound.cue(name) });      // its stars (pick.js)
+  reflectBtn.addEventListener("click", () => {
+    if (flip.getState() !== "read" || stars.busy()) return;
     const here = flip.getCurrentPageIndex();
     const pageOf = nm => target[nm.opening ? 0 : nm.n];
     if (!waiting.length) {
@@ -427,9 +437,16 @@
     }
     let nm = waiting.pop();
     if (Math.abs(pageOf(nm) - here) < 2 && waiting.length) { waiting.unshift(nm); nm = waiting.pop(); }
-    flip.flip(pageOf(nm), "top");
-    document.getElementById("reflectNote").textContent =
-      nm.english === nm.heading ? nm.heading : `${nm.heading}, ${nm.english}`;
+    // Its page turns at once and without a sound: the light of the star covers it.
+    stars.run(nm.n, () => new Promise(done => {
+      const settings = flip.getSettings(), pace = settings.flippingTime;
+      settings.flippingTime = 1;
+      sound.quietly(() => flip.flip(pageOf(nm), "top"));
+      settings.flippingTime = pace;
+      reflectNote.textContent = nm.english === nm.heading ? nm.heading : `${nm.heading}, ${nm.english}`;
+      const look = () => (flip.getState() === "read" ? done() : requestAnimationFrame(look));
+      requestAnimationFrame(look);
+    }));
   });
 
   // StPageFlip ignores a touch shorter than its 250ms hold (it only turns on a drag or a level swipe),

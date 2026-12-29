@@ -157,15 +157,12 @@ body::before {
 
 .dock {
   position: fixed; left: 0; right: 0; bottom: 22px;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
-  /* room for the tassel, whether the book is open or closed */
-  gap: min(min(47vw, (100svh - 160px) * 0.7237) * .95 + 56px, 100vw - 2 * 278px);
+  display: flex; align-items: center;
   pointer-events: none;
   z-index: 6;
 }
 .dock > * { pointer-events: auto; }
 .dock__controls {
-  justify-self: start;
   display: flex; align-items: center; gap: 4px;
   padding: 6px;
   background: rgba(250, 246, 239, .72);
@@ -211,21 +208,38 @@ body::before {
   color: var(--ink-soft);
 }
 .dock__sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+/* the reflect button starts at the book's left edge and the controls end at its right edge */
+@media (min-width: 1025px) {
+  .dock {
+    --book: min(94vw, (100svh - 160px) * 0.7237 * 2);                                 /* the open book: see .book-wrap */
+    --bar: 349px;                                                                     /* the controls at their widest */
+    --across: min(100vw - 24px, max(var(--book), 2 * var(--bar) + 60px));             /* a small book leaves no room for the tassel between them */
+    width: var(--across); margin: 0 auto; justify-content: space-between;
+  }
+  /* on the back cover the tassel hangs further to the right: both step out, by the same amount, to clear it */
+  :root:has(.book-wrap.is-closed:not(.is-start)) .dock { --out: max(0px, (min(100vw - 24px, var(--book) * .475 + 2 * var(--bar) + 56px) - var(--across)) / 2); }
+  .dock__reflect { transform: translateX(calc(-1 * var(--out, 0px))); }
+  .dock__controls { transform: translateX(var(--out, 0px)); }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .dock > .dock__reflect, .dock > .dock__controls { transition: background .2s, transform .95s cubic-bezier(.45, .05, .2, 1); }      /* with the book: see .book-shift */
+}
 /* small laptops: tighter controls, so they clear the tassel and the edge of the screen */
 @media (min-width: 1025px) and (max-width: 1400px) {
+  .dock { --bar: 285px; }
   .dock__controls { gap: 0; padding: 6px 4px; }
   .dock__btn { width: 34px; }
   .dock__label { min-width: 88px; }
   .dock__sep { margin: 0 2px; }
 }
 @media (min-width: 1025px) and (max-width: 1100px) {
+  .dock { --bar: 257px; }
   .dock__btn { width: 32px; }
   .dock__label { min-width: 82px; letter-spacing: 0; }
   .dock__sep { display: none; }
 }
 
 .dock__reflect {
-  justify-self: end;
   display: inline-flex; align-items: center; gap: 9px;
   height: 52px; padding: 0 24px 0 20px;
   border: 0; border-radius: 999px;
@@ -527,12 +541,12 @@ em { font-style: italic; }
   text-shadow: 0 .4cqw 2.4cqw rgba(0,0,0,.18);
   z-index: 2; pointer-events: none;
 }
-/* name and Arabic share a line when they fit; a long name pushes the Arabic below, still right-aligned */
-.nc__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3.4cqw 3cqw; margin-top: 3.6cqw; }
+/* name and Arabic share a line when they fit, and rest on the same one; a long name pushes the Arabic below, still right-aligned */
+.nc__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3.4cqw 3cqw; margin-top: 3.6cqw; }
 .nc__head .nt__titleblock { margin-top: 0; }
 .nc__head .nt__title { font-size: 6.8cqw; }
 .nc__head .nt__english { font-size: 3.4cqw; }
-.nc__ar { flex: none; margin-left: auto; font-family: var(--arabic); font-size: 6.8cqw; line-height: 1.6; color: var(--green); }
+.nc__ar { flex: none; margin: 0 0 -.5cqw auto; font-family: var(--arabic); font-size: 6.8cqw; line-height: 1.6; color: var(--green); }
 .nc .nt__phrase { margin-top: 2cqw; padding-bottom: 2.8cqw; margin-bottom: 2.8cqw; font-size: 3cqw; }
 .nc__rule { border: 0; border-top: 1px solid var(--line); margin: 2.8cqw 0; }
 .nc .evidence { margin-top: 3cqw; padding-top: 2.4cqw; }
@@ -632,6 +646,29 @@ em { font-style: italic; }
   .dock__tip { margin-left: -9px; }                    /* off the edge of the screen; its point stays on the button */
   .dock__tip::after { margin-left: 4px; }
 }
+/* On phones the words of a Name's page are larger and its margins narrower; the image gives up the height. The Name, its meaning and its Arabic stay as they are.
+   --more: how much larger, by the width of the page. --read: the paragraph, 12px on a 360px page; its lines and the gaps around it are closer, to make the room.
+   Tried on all the Names: any more and the longest leave the image only a strip. */
+@media (max-width: 720px) {
+  .page--nc .nc, .page--nc .folio { --more: 1.08; --read: 3.1cqw; }
+  @container (min-width: 300px) { .page--nc .nc, .page--nc .folio { --more: 1.12; --read: 3.2cqw; } }
+  @container (min-width: 345px) { .page--nc .nc, .page--nc .folio { --more: 1.16; --read: 3.334cqw; } }
+  .page--nc .nc { padding-left: 5.5cqw; padding-right: 5.5cqw; }
+  .page--nc .folio { left: 5.5cqw; right: 5.5cqw; font-size: calc(1.55cqw * var(--more)); }
+  .page--nc .folio span:first-child { font-size: calc(2.6cqw * var(--more)); }
+  .page--nc .to-index { font-size: calc(1.45cqw * var(--more)); }
+  .page--nc .rh { font-size: calc(1.55cqw * var(--more)); }
+  .page--nc .rh span:last-child { margin-right: 2.6cqw; }            /* clear of the bookmark */
+  .page--nc .eyebrow { font-size: calc(1.62cqw * var(--more)); }
+  .page--nc .nc__visual { margin-top: 3cqw; }
+  .page--nc .nc__head { margin-top: 2.6cqw; }
+  .page--nc .nt__phrase { font-size: calc(3cqw * var(--more)); font-weight: 500; margin-top: 1.4cqw; padding-bottom: 2cqw; margin-bottom: 2cqw; }
+  .page--nc .nt__summary { font-size: var(--read); line-height: 1.45; }
+  .page--nc .evidence { margin-top: 2cqw; padding-top: 1.8cqw; }
+  .page--nc .evidence::before { top: 1.8cqw; }
+  .page--nc .evidence blockquote { font-size: calc(2.25cqw * var(--more)); }
+  .page--nc .evidence cite { font-size: calc(1.5cqw * var(--more)); }
+}
 /* phones held sideways: height is scarce, so the controls share one row */
 @media (max-width: 1024px) and (max-height: 520px) {
   .stage { padding-bottom: 84px; }
@@ -644,6 +681,17 @@ em { font-style: italic; }
 
 /* glyphs the text faces lack: render with the Arabic face */
 .saw { font-family: var(--arabic); font-size: 1.15em; line-height: 0; font-style: normal; }
+/* a word that is never split at the end of a line */
+.whole { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
+/* a paragraph whose lines are chosen by lines.js, and the unseen page it measures on */
+.is-set, .bench .is-flat { text-align: left; font-variant-ligatures: no-common-ligatures; }      /* spaced letters are not joined, so none are */
+.line { white-space: nowrap; -webkit-hyphens: none; hyphens: none; margin-right: -.3em; }      /* never a hair too long for its place */
+.line--cut::after { content: "-"; content: "-" / ""; }             /* seen, but not copied or read out */
+.bench { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+.bench .page { display: block; position: absolute; left: 0; top: 0; box-shadow: none; }
+.bench .is-flat { white-space: nowrap; -webkit-hyphens: none; hyphens: none; }
+.bench__ruler { position: absolute; white-space: pre; }
+.bench__word { position: absolute; width: 0; font: 16px/20px var(--serif); -webkit-hyphens: auto; hyphens: auto; }
 
 /* ---------- index ---------- */
 .ix { position: absolute; inset: 0; padding: 6.5cqw 8cqw 12cqw 9cqw; display: flex; flex-direction: column; }
@@ -772,7 +820,7 @@ em { font-style: italic; }
 .dock { transition: opacity .35s; }
 .is-shut .hint { opacity: 0; }
 /* already tied as the page loads: nothing moves into place */
-.no-anim .tie, .no-anim .reopen, .no-anim .dock, .no-anim .hint, .no-anim .stage::before { transition: none !important; }
+.no-anim .tie, .no-anim .reopen, .no-anim .dock, .no-anim .dock > *, .no-anim .hint, .no-anim .stage::before { transition: none !important; }
 .is-shut .dock { opacity: 0; }
 
 /* a small mark just outside the book's top right corner: closes the book */
@@ -861,6 +909,26 @@ em { font-style: italic; }
 @media (prefers-reduced-motion: reduce) {
   .reopen, .is-tied .reopen { transition: none; }
 }
+
+/* ---------- the stars of "Pick for me!" (pick.js) ---------- */
+.sky { position: fixed; inset: 0; z-index: 9; visibility: hidden; }
+.sky::before {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(circle at var(--middle, 50% 43%), #24433c 0, #1a312c 42%, #11211d 100%);
+}
+.sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky p {
+  position: absolute; left: 0; right: 0; top: var(--y, 75%); padding: 0 24px; text-align: center;
+  font-family: var(--serif-display); font-size: clamp(25px, 6.6vw, 36px); line-height: 1.2; color: #f7f2e8; text-wrap: balance;
+  opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.sky em { color: var(--gold-soft); }
+.sky.is-on { visibility: visible; }
+.sky.is-on::before { opacity: 1; }
+.sky.is-choosing p { opacity: 1; transform: none; transition-delay: .15s; }
+.sky.is-day { pointer-events: none; }
+.sky.is-day::before { opacity: 0; transition: none; }      /* the light on the canvas covers it */
+@media (prefers-reduced-motion: reduce) { .sky p { transform: none; } }
 
 /* ---------- the question about sound ---------- */
 .ask {
