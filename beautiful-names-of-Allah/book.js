@@ -158,7 +158,7 @@
 
   const nameTextPage = (nm, num) => page(`
     <div class="nt">
-      <header class="rh"><span>${nm.opening ? "The Greatest Name" : `Name ${pad(nm.n)}`}</span><span lang="ar" dir="rtl" class="rh__ar">${nm.arabic}</span></header>
+      <header class="rh"><span>${nm.opening ? "The Name of God" : `Name ${pad(nm.n)}`}</span><span lang="ar" dir="rtl" class="rh__ar">${nm.arabic}</span></header>
       ${plate("detail", nm.tone, "band", "nt__plate")}
       <div class="nt__titleblock">
         <h2 class="nt__title">${nm.heading}</h2>
@@ -175,7 +175,7 @@
      phrase, summary, then evidence. */
   const nameSinglePage = (nm, num) => page(`
     <div class="nc">
-      <header class="rh"><span>${nm.opening ? "The Greatest Name" : "The Beautiful Names"}</span><span>${nm.opening ? "Opening" : `${pad(nm.n)} / 99`}</span></header>
+      <header class="rh"><span>${nm.opening ? "The Name of God" : "The Beautiful Names"}</span><span>${nm.opening ? "Opening" : `${pad(nm.n)} / 99`}</span></header>
       <div class="nc__visual">
         ${plate("plate", nm.tone, "rect", "nc__plate")}
         ${nm.opening ? "" : `<span class="nc__numeral">${pad(nm.n)}</span>`}

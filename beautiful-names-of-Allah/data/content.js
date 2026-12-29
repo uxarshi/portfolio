@@ -55,7 +55,7 @@ window.BOOK = {
       heading: "Allah", english: "Allah",
       translit: "Allah", arabic: "الله",
       phrase: "The One True God, deserving of all worship",
-      summary: "Allah is the greatest and most comprehensive of the divine Names — the personal Name of God to which all His other Names and Attributes are attributed. He is the sole Creator of the heavens, the earth, and everything within them, the Lord of all the worlds, and there is no god but Him. Whether invoked as Allah or as God, He alone deserves worship, for He alone possesses complete and perfect divinity. Knowing this Name anchors the heart in pure monotheism, submitting sincerely and exclusively to Him.",
+      summary: "Allah is the Name of God, the One God, and there is no god but Him. His other Names each describe an aspect of Him, while His Name Allah encompasses them all, with every attribute of pure perfection. He is the Creator of the heavens, the earth, and all they contain, the Lord of all the worlds. Whether we call Him Allah or God, He alone deserves the worship of all creation, for His Attributes are perfect and beautiful. Knowing this Name anchors the heart in pure monotheism, submitting sincerely and exclusively to Him.",
       reference: "“Say, ‘Call upon Allah or call upon The All-Merciful, whichever [Name] you invoke, then to Him belong the Most Perfect Names.’”",
       source: "Qur’an 17:110"
     },
