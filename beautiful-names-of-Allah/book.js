@@ -338,7 +338,7 @@
   const label = document.getElementById("pageLabel");
   const prevBtn = document.getElementById("prevBtn");
   const nextBtn = document.getElementById("nextBtn");
-  const closeBtns = ["closeBtn", "closeMark", "closeBar"].map(id => document.getElementById(id));   // in the dock; on the book; in the top bar
+  const closeBtns = ["closeBtn", "closeMark"].map(id => document.getElementById(id));   // in the dock; on the book
   let total = flip.getPageCount();
   let last = total - 1;
 
@@ -411,7 +411,7 @@
   });
   document.getElementById("indexBtn").addEventListener("click", () => flip.flip(INDEX_START, "top"));
 
-  // "Find me a Name to reflect on": opens a written Name at random. Every written Name
+  // "A Divine Pick": opens a written Name at random. Every written Name
   // comes up once before any repeats; Names still to be written are left out.
   let waiting = [];
   document.getElementById("reflectBtn").addEventListener("click", () => {
@@ -486,10 +486,6 @@
     if (e.key === "ArrowRight") flip.flipNext();
     if (e.key === "ArrowLeft") flip.flipPrev();
   });
-  document.getElementById("fsBtn").addEventListener("click", () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.()?.catch?.(() => {});
-  });
 
   // Phones are portrait only: held sideways, a message covers the book until the phone is
   // turned back. Tablets are taller than 500px on their side, so they are left alone.
@@ -517,7 +513,8 @@
   });
   const sound = createBookSound({ flip, button: document.getElementById("soundBtn"), card: document.getElementById("soundAsk") });
   const closing = createClosing({ flip, buttons: closeBtns, keyHere, pageOf, nameOf: bookmark.nameOf, savedAt: bookmark.savedAt, viaFirstPage: () => singleMQ.matches, hear: sound.cue });
-  createHomeCard({ flip, card: document.getElementById("homeCard"), keyHere });
+  createHomeCard({ flip, card: document.getElementById("homeCard"), button: document.getElementById("homeBtn"), keyHere });
+  createHiding({ flip, button: document.getElementById("fsBtn"), book: wrapEl });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("no-anim")));
   // The book is found tied, unless a link leads to one of its pages. The hint waits until it is open.
   const hideHint = () => setTimeout(() => document.getElementById("hint").classList.add("is-hidden"), 5000);

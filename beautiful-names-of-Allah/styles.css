@@ -73,6 +73,7 @@ body::before {
 .topbar__back:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
 .topbar__right { display: flex; align-items: center; gap: 4px; }
+.topbar__tools { display: contents; }
 .topbar__right .topbar__back { margin-left: 8px; }
 .topbar__btn {
   width: 40px; height: 40px; margin: -8px 0;
@@ -234,13 +235,13 @@ body::before {
   box-shadow: 0 10px 24px -12px rgba(50, 35, 20, .5);
   transition: background .2s;
 }
-.dock__reflect svg { width: 17px; height: 17px; fill: none; stroke: var(--gold-soft); stroke-width: 1.6; stroke-linejoin: round; }
+.dock__reflect svg { width: 19px; height: 19px; fill: var(--gold-soft); }
 .dock__reflect:hover { background: var(--green-2); }
 .dock__reflect:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .hint {
-  position: fixed; left: 50%; top: 22px; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;      /* just above the book */
   font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink-soft); opacity: .7;
   transition: opacity .8s;
@@ -248,6 +249,7 @@ body::before {
 }
 .hint.is-hidden { opacity: 0; }
 @media (max-width: 1140px) { .hint__more { display: none; } }
+@media (max-width: 1024px) { .hint { bottom: calc(100% + 11px); } }
 
 /* ==========================================================
    Pages
@@ -582,18 +584,26 @@ em { font-style: italic; }
 @media (max-width: 1024px) {
   .stage { padding: 72px 16px 140px; }                 /* room for the close mark above the book */
   .book-wrap { width: min(94vw, calc((100svh - 230px) * 0.7237)); min-width: 260px; }     /* StPageFlip draws no page narrower (minWidth in book.js) */
-  /* the reflect button gets its own row above the page controls */
-  .dock { display: flex; flex-direction: column; gap: 10px; }
-  .dock__reflect { height: 44px; padding: 0 20px 0 16px; }
+  /* one bar: the reflect button joins the page controls, just after the line */
+  .dock {
+    display: flex; gap: 4px; left: 50%; right: auto; width: max-content; padding: 6px; transform: translateX(-50%);
+    border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(250, 246, 239, .72);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 10px 30px -12px rgba(50, 35, 20, .35), 0 1px 0 rgba(255, 255, 255, .6) inset;
+  }
+  .dock__controls { display: contents; }
+  .dock__reflect { order: 1; height: 38px; margin: 0 2px; padding: 0 14px 0 11px; border-radius: 10px; box-shadow: none; }
+  .dock__sep ~ .dock__btn { order: 2; }
   .tassel { left: 5.5%; height: 76px; }
 }
 @media (max-width: 720px) {
-  .topbar { padding: 14px 16px; font-size: 10px; }
   .topbar__meta { display: none; }
-  .topbar__fs { display: none; }
   .stage { padding: 62px 12px 140px; }                 /* room for the close mark above the book */
   .book-wrap { width: min(100%, calc((100svh - 216px) * 0.7237)); }
   .hint { display: none; }
+  .dock__label { min-width: 80px; }
+  .dock__reflect { width: 38px; padding: 0; justify-content: center; }      /* only its stars fit */
+  .dock__reflect span { display: none; }
 }
 /* One page shows, but the book lies open: the page on the left is blank and runs off the screen, and turned pages land on it. A tap on it turns back. It swings with the cover (book.js).
    Where the page fills the screen, the book moves over a touch to make room (100% is the page's width). */
@@ -614,16 +624,18 @@ em { font-style: italic; }
   .is-start .verso { background: var(--fold), var(--endpaper) center / 12% auto, #e9dfcb; }
 }
 @media (max-width: 385px) {
-  .dock__controls { gap: 0; }
+  .dock { gap: 0; }
   .dock__btn { width: 36px; }
-  .dock__label { min-width: 88px; }
-  .topbar { padding: 14px 12px; letter-spacing: .05em; white-space: nowrap; }
+  .dock__label { min-width: 66px; letter-spacing: .04em; }
+  .dock__sep { margin: 0 2px; }
+  .dock__reflect { width: 36px; height: 36px; margin: 0 3px 0 4px; }
+  .dock__tip { margin-left: -9px; }                    /* off the edge of the screen; its point stays on the button */
+  .dock__tip::after { margin-left: 4px; }
 }
 /* phones held sideways: height is scarce, so the controls share one row */
 @media (max-width: 1024px) and (max-height: 520px) {
   .stage { padding-bottom: 84px; }
   .book-wrap { width: calc((100svh - 140px) * 0.7237); }
-  .dock { flex-direction: row; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .book-shift, .book-wrap::after { transition: none; }
@@ -781,25 +793,46 @@ em { font-style: italic; }
   .close-mark { left: auto; right: 1px; top: auto; bottom: calc(100% + 4px); }
   .close-mark::before { inset: -6px -10px -4px -12px; }
 }
-/* on phones and tablets the bookmark hangs at that corner, too near for a finger: Close is in the top bar,
-   "< Portfolio" at its other end */
-.close-mark--bar, .topbar__back svg, .topbar__short { display: none; }
+/* on phones and tablets the bookmark hangs at that corner, too near for a finger: Close is only in the bar below, with the
+   book's other controls. The top bar has "< Portfolio" at one end and three icons at the other, in the same look as the bar below */
+.topbar__back svg, .topbar__short, .topbar__fs .is-in { display: none; }
 @media (max-width: 1024px) {
   .close-mark { display: none; }
-  .topbar__right { display: contents; }
+  .topbar { padding: 14px clamp(12px, 3vw, 31px); }
   .topbar .brand { position: absolute; left: 50%; transform: translateX(-50%); }
-  .topbar__sound { margin-left: auto; }
-  .topbar .topbar__back { order: -1; position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 0; text-decoration: none; }
-  .topbar__back::before { content: ""; position: absolute; inset: -7px -12px -7px -14px; }
-  .topbar__back svg { display: block; width: 16px; height: 16px; margin-left: -4px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .topbar__long { display: none; }
+  .topbar__right { display: contents; }
+  .topbar__tools, .topbar .topbar__back {
+    display: flex; align-items: center; height: 40px;
+    border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(250, 246, 239, .72);
+    box-shadow: 0 8px 22px -12px rgba(50, 35, 20, .35), 0 1px 0 rgba(255, 255, 255, .6) inset;
+  }
+  .topbar__tools { padding: 2px; }
+  .topbar .topbar__back { order: -1; position: relative; gap: 5px; margin: 0; padding: 0 14px 0 9px; font: 500 11px/1 var(--sans); letter-spacing: .06em; white-space: nowrap; text-decoration: none; }
+  .topbar__back svg { display: block; width: 15px; height: 15px; margin-right: -2px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .topbar__long, .topbar__home span { display: none; }
   .topbar__short { display: inline; }
-  .close-mark--bar { position: relative; inset: auto; z-index: auto; display: inline-flex; margin-left: 6px; max-width: 90px; white-space: nowrap; font-size: inherit; letter-spacing: inherit; transition: color .2s, opacity .3s .1s, max-width .4s, margin .4s; }
-  .close-mark--bar::before { inset: -13px -14px -13px -4px; }
-  /* no book open, nothing to close: the sound button has the corner */
-  .close-mark--bar:disabled, .is-shut .close-mark--bar { max-width: 0; margin-left: 0; transition: opacity .2s, visibility 0s .2s, max-width .4s, margin .4s; }
+  .topbar__tools > button { position: relative; display: grid; place-items: center; width: 38px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; -webkit-tap-highlight-color: transparent; }
+  .topbar__tools > button[hidden] { display: none; }
+  .topbar__tools > button svg { width: 18px; height: 18px; margin: 0; stroke-width: 1.7; }
+  .topbar__tools > button:active, .topbar__tools > button[aria-expanded="true"] { background: rgba(35, 32, 27, .08); }
+  .topbar__back::before, .topbar__tools > button::before { content: ""; position: absolute; inset: -6px 0; }      /* easier to press */
 }
-@media (max-width: 720px) { .topbar .brand { display: none; } .close-mark { gap: 5px; font-size: 10px; } .close-mark svg { width: 16px; height: 16px; } }
+@media (max-width: 720px) {
+  .topbar { padding-block: 10px; }
+  .topbar .brand { display: none; }
+  /* only the book (hide.js): the last of the three icons stays where it is, on its own */
+  .topbar__back, .topbar__tools > button, .topbar__tools { transition: opacity .3s, visibility 0s, background .3s, border-color .3s, box-shadow .3s, width .4s; }
+  .is-bare .topbar .topbar__back, .is-bare .topbar__home, .is-bare .topbar__sound, .is-bare .dock { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  .is-bare .topbar__tools { border-color: transparent; background: none; box-shadow: none; }
+  .is-bare .topbar__tools > .topbar__fs { width: 40px; height: 40px; margin: -3px -1px; background: rgba(250, 246, 239, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7) inset, 0 8px 22px -12px rgba(50, 35, 20, .35); }
+  .is-bare .topbar__fs .is-in { display: inline; }
+  .is-bare .topbar__fs .is-out { display: none; }
+  .is-roomy .stage { padding: 62px 12px 72px; }
+  .is-roomy .book-wrap { width: min(100%, calc((100svh - 134px) * 0.7237)); }
+  /* no book open, nothing to hide: the sound button has the corner */
+  .is-shut .topbar__tools > .topbar__fs { width: 0; opacity: 0; visibility: hidden; overflow: hidden; transition: opacity .2s, visibility 0s .2s, width .4s; }
+}
+@media (max-width: 385px) { .topbar .topbar__back { padding: 0 11px 0 6px; } }
 
 .reopen {
   position: fixed; z-index: 6; left: 50%; bottom: 22px; transform: translate(-50%, 8px);
@@ -866,7 +899,24 @@ em { font-style: italic; }
 /* ---------- a shortcut on the home screen ---------- */
 .ask--home { flex-wrap: wrap; justify-content: flex-end; gap: 12px 4px; width: min(350px, calc(100vw - 24px)); padding: 16px; }
 .ask--home[hidden], .ask--home [hidden] { display: none; }
-.reopen ~ .ask.ask--home { --up: 16px; }           /* the closed book's button is not there when this rises */
+.reopen ~ .ask.ask--home { --up: 16px; }           /* it covers the closed book's button */
+.ask:has(~ .ask--home.is-up) { visibility: hidden; transform: translate(-50%, calc(100% + var(--up) + 60px)); transition: transform .4s cubic-bezier(.5, 0, .9, .4), visibility 0s .4s; }      /* the question about sound waits its turn */
+/* its button in the top bar; on phones and tablets, see .topbar__tools */
+.topbar__home {
+  position: relative; display: inline-flex; align-items: center; gap: 5px; height: 28px; margin-right: 4px; padding: 0 10px 0 8px;
+  border: 1px solid rgba(35, 32, 27, .28); border-radius: 999px; background: rgba(250, 246, 239, .45); color: var(--ink); cursor: pointer;
+  font: 600 11px/1 var(--sans); letter-spacing: .06em; text-transform: inherit; white-space: nowrap;
+  transition: background .2s, border-color .2s, color .2s; -webkit-tap-highlight-color: transparent;
+}
+.topbar__home[hidden] { display: none; }
+.topbar__home svg { width: 15px; height: 15px; margin-top: -1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }      /* as heavy as the letters */
+.topbar__home span { margin-right: -.06em; }       /* no letter-spacing after the last letter */
+.topbar__home::before { content: ""; position: absolute; inset: -9px -3px -9px -9px; }      /* easier to press */
+.topbar__home[aria-expanded="true"] { border-color: var(--green); color: var(--green); }
+.topbar__home:active { background: rgba(250, 246, 239, .85); }
+@media (hover: hover) { .topbar__home:hover { background: rgba(250, 246, 239, .85); } }
+.topbar__home:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (min-width: 1141px) and (max-width: 1250px) { .topbar__home { height: 24px; } .topbar__home::before { inset-block: -11px; } }      /* the long hint ends just under it */
 .ask__icon { flex: none; width: 52px; height: 52px; margin-right: 10px; border-radius: 12px; box-shadow: 0 4px 10px -4px rgba(20, 30, 26, .6); }
 .ask--home .ask__text { flex: 1 1 calc(100% - 70px); margin: 0; outline: none; text-wrap: balance; }      /* the buttons go below */
 .ask__steps {

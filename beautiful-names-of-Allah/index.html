@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
   <!-- Raise v on all of these when any of them changes, so no browser mixes old and new files. -->
-  <link rel="stylesheet" href="styles.css?v=20261228a">
+  <link rel="stylesheet" href="styles.css?v=20261229a">
   <script data-goatcounter="https://uxarshi.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -37,14 +37,16 @@
       <span class="brand__name">Al-Asmāʾ al-Ḥusnā</span>
     </div>
     <div class="topbar__right">
-      <button class="topbar__btn topbar__sound" id="soundBtn" type="button" aria-label="Book sounds" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="is-on" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/><path class="is-off" d="M16 9.700l4.600 4.600M20.600 9.700L16 14.300"/></svg>
-      </button>
-      <button class="topbar__btn topbar__fs" id="fsBtn" aria-label="Toggle fullscreen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-      </button>
+      <div class="topbar__tools">
+        <button class="topbar__home" id="homeBtn" type="button" aria-label="Add to home screen" aria-controls="homeCard" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.600 12 3.200l8.500 7.400v8.400a1.800 1.800 0 0 1-1.800 1.800H5.300A1.800 1.800 0 0 1 3.500 19Z"/><path d="M12 10.300v6.800M8.600 13.700h6.800"/></svg><span>Add</span></button>
+        <button class="topbar__btn topbar__sound" id="soundBtn" type="button" aria-label="Book sounds" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="is-on" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/><path class="is-off" d="M16 9.700l4.600 4.600M20.600 9.700L16 14.300"/></svg>
+        </button>
+        <button class="topbar__btn topbar__fs" id="fsBtn" aria-label="Toggle fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-out" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="is-in" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
+      </div>
       <a class="topbar__back" href="../index.html#work" aria-label="Back to portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="topbar__long">Back to portfolio</span><span class="topbar__short">Portfolio</span></a>
-      <button class="close-mark close-mark--bar" id="closeBar" type="button" aria-label="Close the book" title="Close the book (C)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="2.800" width="15" height="18.400" rx="1.800"/><path d="M4.500 12h4.700M14.800 12h4.700"/><path d="M12 9.200l2.800 2.800-2.800 2.800L9.200 12Z"/></svg><span>Close</span></button>
     </div>
   </header>
 
@@ -64,6 +66,7 @@
           <svg class="tie__star" viewBox="0 0 100 100"><defs><linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3e4c2"/><stop offset="1" stop-color="#b8975a"/></linearGradient></defs><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" fill="url(#starGold)"/><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" transform="translate(50 50) scale(.74) translate(-50 -50)" fill="#1f3833"/><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" transform="translate(50 50) scale(.3) translate(-50 -50)" fill="url(#starGold)"/></svg>
         </div>
       </div>
+      <p class="hint" id="hint">Click or drag a corner to turn<span class="hint__more"> · Bookmark a page to keep your place</span></p>
     </div>
   </main>
 
@@ -75,9 +78,9 @@
   <p class="sr-only" id="reflectNote" aria-live="polite"></p>
 
   <nav class="dock" aria-label="Book controls">
-    <button class="dock__reflect" id="reflectBtn">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C7 16.900 3.500 13.700 3.500 9.700A4.600 4.600 0 0 1 12 7.200a4.600 4.600 0 0 1 8.500 2.500c0 4-3.500 7.200-8.500 10.800Z"/></svg>
-      Find me a Name to reflect on
+    <button class="dock__reflect" id="reflectBtn" aria-label="A Divine Pick: find me a Name to reflect on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5Q10.720 12.280 18 13.500 10.720 14.720 9.500 22 8.280 14.720 1 13.500 8.280 12.280 9.500 5ZM18.500 1.500Q19.150 5.350 23 6 19.150 6.650 18.500 10.500 17.850 6.650 14 6 17.850 5.350 18.500 1.500ZM19.500 15.500Q19.930 18.070 22.500 18.500 19.930 18.930 19.500 21.500 19.070 18.930 16.500 18.500 19.070 18.070 19.500 15.500Z"/></svg>
+      <span>A Divine Pick</span>
     </button>
     <div class="dock__controls">
     <button class="dock__btn" id="prevBtn" aria-label="Previous page">
@@ -111,7 +114,7 @@
     <button class="ask__yes" type="button" aria-label="Turn on sound">Turn on</button>
   </div>
 
-  <!-- on phones and tablets, after a few Names: a shortcut to the book (home.js) -->
+  <!-- on phones and tablets, from the top bar or after a few Names: a shortcut to the book (home.js) -->
   <div class="ask ask--home" id="homeCard" role="group" aria-labelledby="homeCardText" hidden>
     <img class="ask__icon" src="icon/home-180.png" alt="" width="52" height="52" loading="lazy">
     <p class="ask__text" id="homeCardText" tabindex="-1">Keep the book close. <span>Add it to your home screen.</span></p>
@@ -134,8 +137,6 @@
     <button class="ask__yes" type="button">Show me</button>
   </div>
 
-  <p class="hint" id="hint">Click or drag a corner to turn<span class="hint__more"> · Bookmark a page to keep your place</span></p>
-
   <!-- phones held sideways: the book reads upright only -->
   <dialog class="rotate" id="rotate" aria-labelledby="rotateTitle" aria-describedby="rotateText">
     <svg class="rotate__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="36" rx="3.500"/><path d="M22 37.500h4"/></svg>
@@ -145,12 +146,13 @@
 
   <script src="vendor/page-flip.browser.js"></script>
   <script src="vendor/planck.min.js" defer></script>
-  <script src="data/content.js?v=20261228a"></script>
-  <script src="bookmark.js?v=20261228a"></script>
-  <script src="sound.js?v=20261228a"></script>
-  <script src="ribbon.js?v=20261228a"></script>
-  <script src="close.js?v=20261228a"></script>
-  <script src="home.js?v=20261228a"></script>
-  <script src="book.js?v=20261228a"></script>
+  <script src="data/content.js?v=20261229a"></script>
+  <script src="bookmark.js?v=20261229a"></script>
+  <script src="sound.js?v=20261229a"></script>
+  <script src="ribbon.js?v=20261229a"></script>
+  <script src="close.js?v=20261229a"></script>
+  <script src="home.js?v=20261229a"></script>
+  <script src="hide.js?v=20261229a"></script>
+  <script src="book.js?v=20261229a"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 {
   "name": "The Beautiful Names of Allah",
   "short_name": "99 Names",
-  "start_url": "./",
+  "id": "/beautiful-names-of-Allah/",
+  "start_url": "./?home",
   "display": "browser",
   "theme_color": "#1f3833",
   "icons": [
