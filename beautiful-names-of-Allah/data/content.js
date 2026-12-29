@@ -862,9 +862,6 @@ window.BOOK = {
     }
   ],
 
-  /* Teaser list for a partial edition; leave empty once every Name has a spread. */
-  upNext: [],
-
   /* The full list in order, from the nm99-table on 99namesofallah.name:
      [number, Arabic, transliteration, meaning]. Drives the index pages. */
   index: [

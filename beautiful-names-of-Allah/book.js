@@ -26,14 +26,16 @@
   /* Page positions (0 = cover). Front matter is 7 pages, then the index spreads,
      then one spread per Name. */
   const INDEX_START = 7;
-  const INDEX_SPLIT = [22, 26, 26, 26];          // rows per index page; first page carries the heading
-  const NAMES_START = INDEX_START + INDEX_SPLIT.length;
+  // Rows per index page; the first page carries the heading. With one page showing the rows are larger, so there are more pages.
+  let INDEX_SPLIT, NAMES_START;
 
   // where each Name begins, keyed by its number in the list (0 = Allah).
   // A Name is a two-page spread in the wide layout and a single page in the narrow one.
   let target = {};
   const setTargets = single => {
     target = {};
+    INDEX_SPLIT = single ? [15, 17, 17, 17, 17, 17] : [22, 26, 26, 26];
+    NAMES_START = INDEX_START + INDEX_SPLIT.length;
     B.names.forEach((nm, i) => { target[nm.opening ? 0 : nm.n] = NAMES_START + i * (single ? 1 : 2); });
   };
 
@@ -45,7 +47,7 @@
   // Every page from the first Name on has a small tassel at its top corner: the bookmark button.
   const keep = `<button class="keep" aria-label="Bookmark this page"><svg viewBox="0 0 14 22" aria-hidden="true"><use href="#tasselLine"/></svg></button>`;
   const page = (inner, cls = "", hard = false) =>
-    `<div class="page ${cls}"${hard ? ' data-density="hard"' : ""}><div class="page__inner">${inner}${/--(np|nt|nc|upnext)/.test(cls) ? keep : ""}</div></div>`;
+    `<div class="page ${cls}"${hard ? ' data-density="hard"' : ""}><div class="page__inner">${inner}${/--(np|nt|nc)/.test(cls) ? keep : ""}</div></div>`;
 
   const cover = () => page(`
     <div class="cover">
@@ -110,33 +112,38 @@
   // Only the name itself is a link, not the whole row. Names still to be written are dimmed but stay clickable.
   const pendingNums = new Set(B.names.filter(nm => nm.pending).map(nm => nm.opening ? 0 : nm.n));
 
-  const indexRow = ([n, ar, tr, mean]) => {
+  // With one page showing, a row has room for one meaning: the one on the Name's own page.
+  const ownMeaning = new Map(B.names.filter(nm => !nm.opening).map(nm => [nm.n, nm.english]));
+
+  const indexRow = ([n, ar, tr, meanings], single) => {
+    const mean = single && ownMeaning.get(n) || meanings;
+    const two = single && tr.length + mean.length > 45;      // too long for one line
     const live = target[n] != null, pending = pendingNums.has(n);
     const name = live
       ? `<button class="ix__link goto" data-goto="${target[n]}" aria-label="Go to ${tr}${pending ? " (not written yet)" : ""}">${tr}</button>`
       : tr;
     const inner = `<span class="ix__n">${n === 0 ? "✦" : pad(n)}</span><span class="ix__t">${name}<em>${mean}</em></span><span class="ix__ar${n === 0 ? " ix__ar--allah" : ""}" lang="ar" dir="rtl">${ar}</span>`;
-    return `<li class="ix__row${!live ? " is-soon" : pending ? " is-pending" : ""}">${inner}</li>`;
+    return `<li class="ix__row${two ? " ix__row--two" : ""}${!live ? " is-soon" : pending ? " is-pending" : ""}">${inner}</li>`;
   };
 
-  const indexPage = (rows, k, num) => page(`
+  const indexPage = (rows, k, num, single) => page(`
     <div class="ix">
       ${k === 0 ? `
       <header class="ix__head">
         <p class="eyebrow">Contents</p>
         <h2 class="ix__title">Index of <em>the Names</em></h2>
-        <p class="ix__lede">Tap an underlined Name to turn to its page.</p>
+        <p class="ix__lede">Tap a Name to turn to its page.</p>
       </header>` : `
       <header class="rh"><span>Index</span><span>${pad(rows[0][0])} – ${pad(rows[rows.length - 1][0])}</span></header>`}
-      <ol class="ix__list">${rows.map(indexRow).join("")}</ol>
+      <ol class="ix__list">${rows.map(row => indexRow(row, single)).join("")}</ol>
     </div>
-    ${folio(num, k % 2 ? "right" : "left", "Index", false)}`, "page--index");
+    ${folio(num, k % 2 ? "right" : "left", "Index", false)}`, `page--index${single ? " page--ix1" : ""}`);
 
-  const indexPages = () => {
+  const indexPages = single => {
     let at = 0;
     return INDEX_SPLIT.map((count, k) => {
       const rows = B.index.slice(at, at + count); at += count;
-      return indexPage(rows, k, INDEX_START + k + 1);
+      return indexPage(rows, k, INDEX_START + k + 1, single);
     });
   };
 
@@ -202,19 +209,6 @@
     </div>
     ${folio(num, "right", `${nm.translit}`)}`, `page--nc tone-${nm.tone}`);
 
-  const upNextPage = (num) => page(`
-    <div class="upnext">
-      ${plate("upnext-band", "sage", "band", "upnext__plate")}
-      <p class="eyebrow">Continuing in the full edition</p>
-      <h2 class="upnext__title">The Names <em>that follow</em></h2>
-      <ol class="upnext__list">
-        ${B.upNext.map(u => `
-          <li><span class="upnext__n">${pad(u.n)}</span><span class="upnext__t">${u.translit}<em>${u.english}</em></span><span class="upnext__ar" lang="ar" dir="rtl">${u.arabic}</span></li>`).join("")}
-      </ol>
-      <p class="upnext__more">…and on through all ninety-nine.</p>
-    </div>
-    ${folio(num, "left", B.title)}`, "page--upnext");
-
   const backCover = () => page(`
     <div class="cover cover--back">
       <div class="cover__frame">
@@ -232,7 +226,7 @@
     setTargets(single);
     const pages = [cover(), endpaper(), titlePage(),
       dedicationPage(B.dedication.parents, false), dedicationPage(B.dedication.child, true),
-      epigraphPage(), notePage(), ...indexPages()];
+      epigraphPage(), notePage(), ...indexPages(single)];
     const keys = ["cover", "endpaper-front", "title", "dedication-parents", "dedication-child", "epigraph", "note", ...INDEX_SPLIT.map((_, k) => `index-${k}`)];
     let folioNum = NAMES_START + 1;
     B.names.forEach((nm, i) => {
@@ -244,7 +238,6 @@
         keys.push(`name-${i}-a`, `name-${i}-b`);
       }
     });
-    if (B.upNext?.length) { pages.push(upNextPage(folioNum++)); keys.push("upnext"); }
     pages.push(endpaper(), backCover());
     keys.push("endpaper-back", "back");
     if (!single && pages.length % 2) {                 // spreads need an even count
@@ -314,6 +307,7 @@
     const base = key === "blank" ? "endpaper-back" : key.replace(/-[ab]$/, "");
     let to = layout.keys.indexOf(singleMQ.matches ? base : (key.startsWith("name-") && !/-[ab]$/.test(key) ? `${key}-a` : key));
     if (to < 0) to = layout.keys.indexOf(base);
+    if (to < 0 && base.startsWith("index-")) to = NAMES_START - 1;      // the other layout has fewer index pages
     return Math.max(to, 0);
   };
 
@@ -410,13 +404,34 @@
   }
   verso.addEventListener("click", () => flip.flipPrev("top"));
 
-  // Index rows and "Index" links: StPageFlip forwards taps on <button> elements.
-  bookEl.addEventListener("click", e => {
-    const b = e.target.closest(".goto");
-    if (!b) return;
+  // The Names in the index, and the "Index" links.
+  const goTo = b => {
     const to = +b.dataset.goto;
     if (to !== flip.getCurrentPageIndex()) flip.flip(to, "top");
+  };
+  // In an index row only the Name is a link; a tap beside it turns the page, as anywhere else. On a touch screen
+  // the button lets the tap through to the row, and the exact spot decides: Chrome would otherwise move a tap
+  // beside a Name to the nearest button, which can be the one in the next row.
+  const nameAt = (el, x, y) => {
+    const b = el.closest(".ix__row")?.querySelector(".goto"), r = b?.getBoundingClientRect();
+    return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? b : null;
+  };
+  bookEl.addEventListener("click", e => {
+    const pulled = e.detail && flip.isUserMove;       // the page was pulled, not the Name clicked
+    const b = e.target.closest(".goto") || (!pulled && nameAt(e.target, e.clientX, e.clientY));
+    if (b) goTo(b);
   });
+  let pressed = null;                                 // the Name under a press; its row is tinted meanwhile
+  const tint = on => { pressed?.closest(".ix__row").classList.toggle("is-pressed", on); };
+  bookEl.addEventListener("pointerdown", e => { tint(false); pressed = nameAt(e.target, e.clientX, e.clientY); tint(true); }, true);
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => tint(false));
+  const letUp = flip.userStop;
+  flip.userStop = function (at, swipe) {              // without this, such a press would turn one page
+    const moved = this.isUserMove || (finger && Math.hypot(finger.dx, finger.dy) >= 12);
+    if (!pressed || !this.isUserTouch || moved || swipe) return letUp.call(this, at, swipe);
+    this.isUserTouch = false;
+    if (finger) goTo(pressed);                        // a finger held a while: no click follows
+  };
   document.getElementById("indexBtn").addEventListener("click", () => flip.flip(INDEX_START, "top"));
 
   // "Pick for me!": opens a written Name at random. Every written Name
@@ -468,12 +483,19 @@
   bookEl.addEventListener("touchmove", follow, { passive: true });
   bookEl.addEventListener("touchend", e => {
     follow(e);
-    if (!finger || flip.getState() !== "read") return;
-    const { x, dx, dy, at, link } = finger, quick = Date.now() - at < 250;
+    if (!finger) return;
+    const { x, y, dx, dy, at, link } = finger, held = Date.now() - at, quick = held < 250;
+    const still = quick && Math.hypot(dx, dy) < 12, name = still && !link && nameAt(e.target, x, y);
+    if (name) { finger = null; return goTo(name); }
+    if (flip.getState() !== "read") return;
     const r = bookEl.getBoundingClientRect();
+    // A swipe of just about 250ms is too long for StPageFlip's swipe and too short for its pull: it is dealt with here.
+    const between = held > 235 && !flip.isUserTouch;
     let forward;
-    if (swiped() && (link || (quick && Math.abs(dy) >= 60))) forward = dx < 0;
-    else if (quick && Math.hypot(dx, dy) < 12 && !e.target.closest(".goto, .keep")) forward = x + dx > r.left + r.width / 2;
+    if (swiped() && (link || between || (quick && Math.abs(dy) >= 60))) {
+      forward = dx < 0;
+      flip.getUI().touchPoint = null;                 // so StPageFlip doesn't take it as well
+    } else if (still && !e.target.closest(".goto, .keep")) forward = x + dx > r.left + r.width / 2;
     else return;                                      // StPageFlip's to handle
     finger = null;
     if (forward) flip.flipNext("top"); else flip.flipPrev("top");

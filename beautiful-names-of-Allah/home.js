@@ -11,6 +11,15 @@ window.createHomeCard = ({ flip, card, button, keyHere }) => {
   const android = /Android/.test(ua) || (/X11; Linux/.test(ua) && matchMedia("(hover: none) and (pointer: coarse)").matches);
   // Inside another app, such as Instagram, there is usually no way to add it.
   const inApp = /; wv\)|FBA[NV]|Instagram|GSA\//.test(ua) || (apple && !/Safari\//.test(ua));
+  // Whose steps to show. On an iPhone or iPad they are Safari's: the others don't all offer it, so they lead there.
+  const browser = () => {
+    if (apple) return /Version\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPT\/|OPR\/|OPiOS|DuckDuckGo|Ddg\/|YaBrowser|Brave/.test(ua) && !navigator.brave ? "safari" : "iphone";
+    if (/SamsungBrowser/.test(ua)) return "samsung";
+    if (/Firefox/.test(ua)) return "firefox";
+    const brands = navigator.userAgentData?.brands;      // the surest sign of Chrome itself, where there is one
+    const chrome = brands ? brands.some(b => b.brand === "Google Chrome") : /Chrome\//.test(ua) && !/EdgA|OPR\/|YaBrowser|Vivaldi|DuckDuckGo|Brave/.test(ua) && !navigator.brave;
+    return chrome ? "chrome" : "other";
+  };
   const keep = what => { try { localStorage.setItem(KEY, what); } catch {} };
   let added = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   if (new URLSearchParams(location.search).has("home")) {
@@ -22,7 +31,7 @@ window.createHomeCard = ({ flip, card, button, keyHere }) => {
   if (!(apple || android) || inApp || added) return;
 
   const text = card.querySelector(".ask__text"), [no, yes] = card.querySelectorAll("button");
-  const steps = card.querySelector(`[data-for="${apple ? "apple" : /SamsungBrowser/.test(ua) ? "samsung" : "android"}"]`);
+  const steps = card.querySelector(`[data-for="${browser()}"]`);
   const seen = new Set();
   let resting;
   const move = up => { card.classList.toggle("is-up", up); button.setAttribute("aria-expanded", up); };

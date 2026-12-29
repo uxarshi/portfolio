@@ -18,6 +18,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # working files: kept in the repository, not part of the site
+      - run: rm -rf source tools "new images" "final intro video.mp4" "Portfolio Homepage.html" "Portfolio Homepage2.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

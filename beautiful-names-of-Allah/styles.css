@@ -576,22 +576,6 @@ em { font-style: italic; }
   color: var(--green);
 }
 
-/* ---------- up next ---------- */
-.upnext { position: absolute; inset: 0; padding: 8cqw 8cqw 14cqw 9cqw; display: flex; flex-direction: column; }
-.upnext__plate { margin-bottom: 5cqw; aspect-ratio: 2.2 / 1; }
-.upnext__title { margin-top: 1.6cqw; font-family: var(--serif-display); font-weight: 400; font-size: 7.4cqw; line-height: 1; color: var(--green); }
-.upnext__title em { color: var(--accent); }
-.upnext__list { list-style: none; margin-top: 4cqw; border-top: 1px solid var(--line); }
-.upnext__list li {
-  display: grid; grid-template-columns: 7cqw 1fr auto; align-items: center;
-  padding: 1.45cqw 0; border-bottom: 1px solid var(--line);
-}
-.upnext__n { font-family: var(--serif-display); font-size: 2.8cqw; color: var(--muted); }
-.upnext__t { font-family: var(--serif); font-size: 2.5cqw; color: var(--ink); }
-.upnext__t em { margin-left: 1.6cqw; color: var(--muted); font-size: 2.2cqw; }
-.upnext__ar { font-family: var(--arabic); font-size: 3.4cqw; color: var(--green); line-height: 1.2; }
-.upnext__more { margin-top: 3.4cqw; font-family: var(--serif); font-style: italic; font-size: 2.3cqw; color: var(--muted); }
-
 /* ---------- small screens ---------- */
 /* ≤1024px shows one page at a time (book.js switches the flipbook to portrait),
    so the frame is one page wide */
@@ -705,16 +689,15 @@ em { font-style: italic; }
   display: grid; grid-template-columns: 5.6cqw minmax(0, 1fr) auto; align-items: center; gap: 1.6cqw;
   height: 4.5cqw; padding: 0 .8cqw 0 0;
   border-bottom: 1px solid var(--line);
+  transition: background-color .2s;
 }
 /* the name is the only link in a row; its line fills the row's height, for an easy tap */
-.ix__link {
-  all: unset; cursor: pointer;
-  color: var(--green); font-weight: 500;
-  text-decoration: underline; text-decoration-color: var(--gold);
-  text-decoration-thickness: max(1px, .2cqw); text-underline-offset: .5cqw;
-  transition: color .2s, text-decoration-color .2s;
-}
-.ix__link:hover { color: var(--accent); text-decoration-color: currentColor; }
+.ix__link { all: unset; cursor: pointer; color: var(--green); font-weight: 500; transition: color .2s; }
+.ix__link:hover { color: var(--accent); }
+@media (pointer: coarse) { .ix__link { pointer-events: none; } }       /* see nameAt in book.js */
+/* two pages showing: the whole row is tinted while the pointer is on its Name */
+.page--index:not(.page--ix1) .ix__row:has(.ix__link:hover) { background-color: rgba(199, 167, 107, .2); }
+.page--index:not(.page--ix1) .ix__row.is-pressed { background-color: rgba(199, 167, 107, .32); }
 .ix__link:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 .ix__n { font-family: var(--serif-display); font-size: 2.35cqw; color: var(--accent); font-variant-numeric: tabular-nums; padding-left: .6cqw; }
 .ix__t { font-family: var(--serif); font-size: 2.2cqw; line-height: 4.4cqw; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -723,6 +706,29 @@ em { font-style: italic; }
 .ix__ar--allah { top: .95cqw; }          /* its marks stand higher than any other Name's */
 .is-soon .ix__n, .is-soon .ix__t, .is-soon .ix__ar,
 .is-pending .ix__n, .is-pending .ix__t, .is-pending .ix__ar { opacity: .4; }
+
+/* One page showing: the same rows, larger and further apart, over six pages. */
+.page--ix1 .ix__lede { font-size: 3.1cqw; }
+.page--ix1 .ix__row { grid-template-columns: 7cqw minmax(0, 1fr) auto; gap: 1.2cqw; height: 6.55cqw; }
+.page--ix1 .ix__n { font-size: 3.5cqw; }
+.page--ix1 .ix__t { font-size: 3.5cqw; line-height: 6.4cqw; }
+.page--ix1 .ix__t em { margin-left: 1.5cqw; font-size: 3cqw; }
+.page--ix1 .ix__ar { top: .36cqw; font-size: 3.1cqw; }
+.page--ix1 .ix__ar--allah { top: 1.4cqw; }
+/* the typeface runs wider at small sizes: on narrow phones the longest rows need a little more room */
+@container (max-width: 345px) {
+  .page--ix1 .ix__row { grid-template-columns: 6.6cqw minmax(0, 1fr) auto; gap: 1cqw; }
+  .page--ix1 .ix__t { font-size: 3.45cqw; }
+  .page--ix1 .ix__t em { margin-left: 1.2cqw; font-size: 2.95cqw; }
+}
+@container (max-width: 290px) {
+  .page--ix1 .ix__row { grid-template-columns: 6.4cqw minmax(0, 1fr) auto; gap: .9cqw; }
+  .page--ix1 .ix__t { font-size: 3.35cqw; }
+  .page--ix1 .ix__t em { margin-left: 1.1cqw; font-size: 2.85cqw; }
+}
+.page--ix1 .ix__row--two { height: 9.8cqw; }               /* its meaning goes under the Name */
+.page--ix1 .ix__row--two .ix__t { line-height: 4.1cqw; }
+.page--ix1 .ix__row--two em { display: block; margin-left: 0; }
 
 /* small "Index" link in each page footer */
 .to-index {
