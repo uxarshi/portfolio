@@ -20,7 +20,8 @@ window.createHomeCard = ({ flip, card, button, keyHere }) => {
     if (/SamsungBrowser/.test(ua)) return "samsung";
     if (/Firefox/.test(ua)) return "firefox";
     const brands = navigator.userAgentData?.brands;      // the surest sign of Chrome itself, where there is one
-    const chrome = brands ? brands.some(b => b.brand === "Google Chrome") : /Chrome\//.test(ua) && !/EdgA|OPR\/|YaBrowser|Vivaldi|DuckDuckGo|Brave/.test(ua) && !navigator.brave;
+    // Brave has the same menu as Chrome, with the same words.
+    const chrome = brands ? brands.some(b => b.brand === "Google Chrome" || b.brand === "Brave") : /Chrome\//.test(ua) && !/EdgA|OPR\/|YaBrowser|Vivaldi|DuckDuckGo/.test(ua);
     return chrome ? "chrome" : "other";
   };
   const keep = what => { try { localStorage.setItem(KEY, what); } catch {} };
@@ -35,6 +36,8 @@ window.createHomeCard = ({ flip, card, button, keyHere }) => {
 
   const text = card.querySelector(".ask__text"), [no, yes] = card.querySelectorAll("button");
   const steps = card.querySelector(`[data-for="${browser()}"]`);
+  const renamed = steps.querySelector("[data-old-name]");      // only the name that is in this reader's menu
+  if (renamed && +ua.match(/Chrome\/(\d+)/)?.[1] < 150) renamed.textContent = renamed.dataset.oldName;
   const seen = new Set();
   let resting;
   const move = up => { card.classList.toggle("is-up", up); button.setAttribute("aria-expanded", up); };
