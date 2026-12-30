@@ -548,7 +548,8 @@
   bookmark = createBookmark({
     flip, names: B.names, wrapEl, isWide: () => !singleMQ.matches,
     button: document.getElementById("markBtn"),
-    getKeys: () => layout.keys, getPages: () => pageEls
+    getKeys: () => layout.keys, getPages: () => pageEls,
+    hear: () => sound.cue("ting")
   });
   const sound = createBookSound({ flip, button: document.getElementById("soundBtn"), card: document.getElementById("soundAsk") });
   const closing = createClosing({ flip, buttons: closeBtns, keyHere, pageOf, nameOf: bookmark.nameOf, savedAt: bookmark.savedAt, viaFirstPage: () => singleMQ.matches, hear: sound.cue });

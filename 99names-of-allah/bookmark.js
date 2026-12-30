@@ -6,7 +6,7 @@
    Under other pages it keeps to the half of the book its page is in, and the middle stops it.
    book.js starts it and tells it when the pages change. The page it marks is remembered in
    this browser only. */
-window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, button }) => {
+window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, button, hear }) => {      // hear: one small chime (sound.js)
   const $ = id => document.getElementById(id);
   const home = $("tassel"), free = $("tasselFree"), layer = $("cordLayer"), note = $("bookmarkNote"), shift = $("bookShift");
   const cords = [...layer.querySelectorAll("path")], grab = $("cordGrab"), body = $("cordTassel");
@@ -769,7 +769,7 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   // Brings it to the open page: the tassel at the page's top corner, the button in the dock, or B.
   function bring() {
     if (drag || tucking || !canMark() || flip.getState() !== "read") return;
-    endGlide(); endStir();
+    endGlide(); endStir(); hear();
     if (isMarked()) { say("Your bookmark is already here."); if (isHere()) stir(homeJoint(), 9); }
     else carryTo(openingHere());
     swayPressed(getPages()[opening()]?.querySelector(".keep svg"));

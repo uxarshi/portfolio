@@ -3,7 +3,7 @@
    is played so that this moment meets the end of the page's own movement, however long that is. */
 function createBookSound({ flip, button, card }) {
   const LOUDNESS = .06;                               // the whole book: quiet, as if read in a still room
-  const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2, sparkle: 1.5 };      // but its clasp, its cover and the sparkle of the stars are heard over the pages
+  const LOUDER = { clasp: 4, unclasp: 4, open: 2, close: 2, sparkle: 1.5, ting: .8 };      // but its clasp, its cover and the sparkle of the stars are heard over the pages
   let quiet = false;                                  // while a page turns unheard (quietly)
   const LAND = .9, KEY = "beautiful-names-sound", VERSION = createBookSound.version;
   const PAGES = ["page-1", "page-2", "page-3", "page-4"];
@@ -21,7 +21,7 @@ function createBookSound({ flip, button, card }) {
   // Decoded ahead of time, so the first turn is not late.
   const decoder = new Offline(1, 1, 44100);
   let loading;
-  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift", "clasp", "unclasp", "sparkle"].map(async name => {
+  const load = () => loading ||= Promise.all([...PAGES, "open", "close", "lift", "clasp", "unclasp", "sparkle", "ting"].map(async name => {
     try {
       const file = await fetch(`sounds/${name}.mp3${VERSION}`);
       if (!file.ok) return;
