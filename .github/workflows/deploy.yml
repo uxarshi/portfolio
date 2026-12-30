@@ -18,8 +18,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # working files: kept in the repository, not part of the site
-      - run: rm -rf source tools "new images" "final intro video.mp4" "Portfolio Homepage.html" "Portfolio Homepage2.html"
+      # Kept in the repository, not part of this site: working files, and the book. The folder 99names-of-allah is
+      # https://99names-of-allah.github.io/, whose repository fetches it from here (its .github/workflows/update.yml):
+      # every hour, or at once with: gh workflow run update.yml -R 99names-of-allah/99names-of-allah.github.io
+      - run: rm -rf 99names-of-allah source tools "new images" "final intro video.mp4" "Portfolio Homepage.html" "Portfolio Homepage2.html"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

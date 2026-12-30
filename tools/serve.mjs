@@ -15,13 +15,20 @@ const TYPES = {
   '.mp4': 'video/mp4', '.m4a': 'audio/mp4',
 };
 
-http.createServer((req, res) => {
+// The book has an address of its own, so it gets one here too: http://localhost:8766/. Links to the real one lead there.
+const BOOK = { root: path.join(ROOT, '99names-of-allah'), port: PORT + 1, url: 'https://99names-of-allah.github.io' };
+
+const serve = (ROOT, PORT) => http.createServer((req, res) => {
   let rel = decodeURIComponent(req.url.split('?')[0]);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.join(ROOT, rel);
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404);
     return res.end();
+  }
+  if (path.extname(file) === '.html') {
+    res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' });
+    return res.end(fs.readFileSync(file, 'utf8').replaceAll(BOOK.url, `http://localhost:${BOOK.port}`));
   }
   const size = fs.statSync(file).size;
   const head = {
@@ -45,3 +52,6 @@ http.createServer((req, res) => {
     fs.createReadStream(file).pipe(res);
   }
 }).listen(PORT, () => console.log(`Serving ${ROOT} at http://localhost:${PORT}/`));
+
+serve(ROOT, PORT);
+serve(BOOK.root, BOOK.port);

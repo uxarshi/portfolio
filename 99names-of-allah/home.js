@@ -2,7 +2,10 @@
    so a small card shows how: from the button in the top bar, and once by itself, to someone who has stayed on a few Names.
    It is a shortcut and not an app: "display": "browser" in manifest.json.
    Browsers don't say whether a shortcut has been made. The button goes when the reader says so, or comes in
-   by the shortcut, whose address ends in ?home (start_url in manifest.json). */
+   by the shortcut, whose address ends in ?home (start_url in manifest.json).
+   icon/home-firefox.png is not quite square on purpose. Firefox on Android throws away a square icon after its first
+   use, and until it is restarted the next shortcut has none. It takes the largest "maskable" one, and makes it square
+   again itself. Chrome passes over it, for the square ones. */
 window.createHomeCard = ({ flip, card, button, keyHere }) => {
   const KEY = "beautiful-names-home", NAMES = 3, REST = 1500;
   const ua = navigator.userAgent;

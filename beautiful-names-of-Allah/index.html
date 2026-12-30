@@ -3,171 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The Beautiful Names of Allah — Flipbook</title>
+  <title>The Beautiful Names of Allah has moved</title>
+  <!-- The book's old address. It says where the book is now, and goes there after a moment. -->
   <meta name="description" content="A flipbook study of the ninety-nine Beautiful Names of Allah: meaning, reflection, and evidence.">
-  <link rel="canonical" href="https://uxarshi.com/beautiful-names-of-Allah/">
-  <meta name="author" content="Arshi Shayesta">
+  <link rel="canonical" href="https://99names-of-allah.github.io/">
   <meta name="theme-color" content="#1f3833">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://uxarshi.com/beautiful-names-of-Allah/">
+  <meta property="og:url" content="https://99names-of-allah.github.io/">
   <meta property="og:title" content="The Beautiful Names of Allah">
   <meta property="og:description" content="A flipbook study of the ninety-nine Beautiful Names of Allah: meaning, reflection, and evidence.">
-  <meta property="og:image" content="https://uxarshi.com/beautiful-names-of-Allah/og.jpg">
+  <meta property="og:image" content="https://99names-of-allah.github.io/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The book open at Ar-Rahmaan, The All-Merciful.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <!-- the shortcut on a home screen: its logo and name (see home.js) -->
-  <link rel="apple-touch-icon" href="icon/home-180.png">
-  <meta name="apple-mobile-web-app-title" content="99 Names">
-  <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
-  <!-- Raise v on all of these when any of them changes, so no browser mixes old and new files. -->
-  <link rel="stylesheet" href="styles.css?v=20261230a">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@500&family=Newsreader:opsz,wght@6..72,400..500&display=swap" rel="stylesheet">
+  <noscript><meta http-equiv="refresh" content="3; url=https://99names-of-allah.github.io/"></noscript>
   <script data-goatcounter="https://uxarshi.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 32px 24px; text-align: center;
+      font: 400 20px/1.5 "Newsreader", Georgia, serif; color: #4f483f;
+      background: radial-gradient(120% 80% at 50% 38%, #f3ece0 0%, #e4d9c7 55%, #cdbfa8 100%) fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { width: min(440px, 100%); }
+    .star {
+      display: block; width: 44px; height: 44px; margin: 0 auto 22px; background: #1f3833;
+      clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    }
+    .star::before { content: ""; display: block; height: 100%; background: linear-gradient(135deg, #f3e4c2, #b8975a); clip-path: inherit; transform: scale(.46); }
+    h1 { margin-bottom: 14px; font: 400 clamp(38px, 10vw, 50px)/1.08 "Instrument Serif", Georgia, serif; color: #1f3833; text-wrap: balance; }
+    p { text-wrap: balance; }
+    b { font-weight: 500; color: #23201b; white-space: nowrap; }
+    .whole { white-space: nowrap; }
+    .line { width: 160px; height: 2px; margin: 26px auto 10px; border-radius: 2px; background: rgba(35, 32, 27, .14); overflow: hidden; }
+    .line::before { content: ""; display: block; height: 100%; background: #a8884c; transform-origin: 0 0; animation: go 3s linear both; }
+    @keyframes go { from { transform: scaleX(0); } }
+    .soon { font-size: 17px; }
+    a {
+      display: inline-flex; align-items: center; min-height: 52px; margin-top: 24px; padding: 0 28px; border-radius: 26px;
+      background: #1f3833; color: #f7f2e8; font: 500 16px/1 "Inter", system-ui, sans-serif; text-decoration: none; transition: background .2s;
+    }
+    a:hover { background: #2b4a43; }
+    a:focus-visible { outline: 2px solid #1f3833; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .line { display: none; } .soon { margin-top: 22px; } }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand__mark" aria-hidden="true"></span>
-      <span class="brand__name">Al-Asmāʾ al-Ḥusnā</span>
-    </div>
-    <div class="topbar__right">
-      <div class="topbar__tools">
-        <button class="topbar__home" id="homeBtn" type="button" aria-label="Add to home screen" aria-controls="homeCard" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 10.600 12 3.200l8.500 7.400v8.400a1.800 1.800 0 0 1-1.800 1.800H5.300A1.800 1.800 0 0 1 3.500 19Z"/><path d="M12 10.300v6.800M8.600 13.700h6.800"/></svg><span>Add</span></button>
-        <button class="topbar__btn topbar__sound" id="soundBtn" type="button" aria-label="Book sounds" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="is-on" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/><path class="is-off" d="M16 9.700l4.600 4.600M20.600 9.700L16 14.300"/></svg>
-        </button>
-        <button class="topbar__btn topbar__fs" id="fsBtn" aria-label="Toggle fullscreen">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-out" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="is-in" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="stage">
-    <div class="book-wrap" id="bookWrap">
-      <svg class="tassel-defs" width="0" height="0" aria-hidden="true"><linearGradient id="tasselShine" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="14" y2="13" gradientTransform="translate(-20)"><stop offset=".12" stop-color="#caa14e"/><stop offset=".36" stop-color="#dcb868"/><stop offset=".46" stop-color="#fffdf3"/><stop offset=".56" stop-color="#fffdf3"/><stop offset=".66" stop-color="#dcb868"/><stop offset=".9" stop-color="#caa14e"/></linearGradient><symbol id="tasselLine" viewBox="0 0 14 22"><path class="fill" d="M4.600 10.800h4.800L11.600 21H2.400Z"/><path d="M7 0v4.200M4.600 10.800h4.800L11.600 21H2.400ZM6 11l-.7 10M8 11l.7 10"/><circle class="fill" cx="7" cy="6.500" r="2.300"/><circle cx="7" cy="6.500" r="2.300"/><path d="M5 9.800h4"/></symbol><symbol id="tasselBody" viewBox="0 0 30 76"><g fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M9.8 24Q5.5 40 4.8 71.5" stroke="#a8884c"/><path d="M10.8 24Q7.4 40 6.8 72.0" stroke="#e3cfa3"/><path d="M11.8 24Q9.3 40 8.9 72.5" stroke="#b8975a"/><path d="M12.9 24Q11.2 40 10.9 73.0" stroke="#d9bd82"/><path d="M13.9 24Q13.1 40 12.9 73.5" stroke="#c7a76b"/><path d="M15.0 24Q15.0 40 15.0 74.0" stroke="#efdcb3"/><path d="M16.1 24Q16.9 40 17.1 73.5" stroke="#b8975a"/><path d="M17.1 24Q18.8 40 19.1 73.0" stroke="#e3cfa3"/><path d="M18.1 24Q20.7 40 21.1 72.5" stroke="#c7a76b"/><path d="M19.2 24Q22.6 40 23.2 72.0" stroke="#d9bd82"/><path d="M20.2 24Q24.5 40 25.2 71.5" stroke="#a8884c"/></g><circle cx="15" cy="9" r="7.500" fill="#1f3833"/><path d="M8.500 7q6.500 4 13 0M8 11q7 4 14 0" fill="none" stroke="#c7a76b" stroke-width="1"/><rect x="9" y="16" width="12" height="9" rx="2.500" fill="#c7a76b"/><path d="M9.500 19h11M9.500 22h11" stroke="#8a6a3a" stroke-width="1"/></symbol></svg>
-      <div class="book-shift" id="bookShift">
-        <button class="tassel" id="tassel" type="button"><svg viewBox="0 0 30 110" aria-hidden="true"><path d="M15 0V35" fill="none" stroke="#a8884c" stroke-width="3" stroke-linecap="round"/><path d="M15 0V35" fill="none" stroke="#efdcb3" stroke-width="3" stroke-dasharray="1.600 2.600"/><use href="#tasselBody" y="34" width="30" height="76"/></svg></button>
-        <button class="close-mark" id="closeMark" type="button" aria-label="Close the book" title="Close the book (C)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="2.800" width="15" height="18.400" rx="1.800"/><path d="M4.500 12h4.700M14.800 12h4.700"/><path d="M12 9.200l2.800 2.800-2.800 2.800L9.200 12Z"/></svg><span>Close</span></button>
-        <div class="verso" id="verso" aria-hidden="true"></div>
-        <div class="book" id="book"></div>
-        <!-- the thread and clasp round the closed book (close.js) -->
-        <div class="tie" id="tie" aria-hidden="true">
-          <svg class="tie__cord tie__cord--left" viewBox="0 0 100 138.2"><g><g class="strand"><path class="shade" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/><path class="cord" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/><path class="twist" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/></g><g class="strand"><path class="shade" d="M-.5 58.7C15 58.8 31 55 50 56.7"/><path class="cord" d="M-.5 58.7C15 58.8 31 55 50 56.7"/><path class="twist" d="M-.5 58.7C15 58.8 31 55 50 56.7"/></g></g></svg>
-          <svg class="tie__cord tie__cord--right" viewBox="0 0 100 138.2"><g transform="matrix(-1 0 0 1 100 0)"><g class="strand"><path class="shade" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/><path class="cord" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/><path class="twist" d="M-.5 54.7C14 55.2 30 58.2 50 56.7"/></g><g class="strand"><path class="shade" d="M-.5 58.7C15 58.8 31 55 50 56.7"/><path class="cord" d="M-.5 58.7C15 58.8 31 55 50 56.7"/><path class="twist" d="M-.5 58.7C15 58.8 31 55 50 56.7"/></g></g></svg>
-          <svg class="tie__tassel" viewBox="0 0 30 76"><use href="#tasselBody" width="30" height="76"/></svg>
-          <svg class="tie__star" viewBox="0 0 100 100"><defs><linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3e4c2"/><stop offset="1" stop-color="#b8975a"/></linearGradient></defs><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" fill="url(#starGold)"/><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" transform="translate(50 50) scale(.74) translate(-50 -50)" fill="#1f3833"/><polygon points="50,0 64.6,14.6 85.4,14.6 85.4,35.4 100,50 85.4,64.6 85.4,85.4 64.6,85.4 50,100 35.4,85.4 14.6,85.4 14.6,64.6 0,50 14.6,35.4 14.6,14.6 35.4,14.6" transform="translate(50 50) scale(.3) translate(-50 -50)" fill="url(#starGold)"/></svg>
-        </div>
-      </div>
-      <p class="hint" id="hint">Click or drag a corner to turn<span class="hint__more"> · Bookmark a page to keep your place</span></p>
-    </div>
+  <main>
+    <span class="star" aria-hidden="true"></span>
+    <h1>The book has a new home</h1>
+    <p>The Beautiful Names of <span class="whole">Allah</span> is now at <b>99names-of-allah.github.io</b></p>
+    <div class="line" aria-hidden="true"></div>
+    <p class="soon">Taking you there…</p>
+    <a id="go" href="https://99names-of-allah.github.io/">Open the book now</a>
   </main>
-
-  <!-- the bookmark while it is out of the book -->
-  <svg class="cord-layer" id="cordLayer" aria-hidden="true"><path stroke="#a8884c"/><path stroke="#efdcb3" stroke-dasharray="1.600 2.600"/><path id="cordGrab"/><g id="cordTassel"><use href="#tasselBody" width="30" height="76"/></g></svg>
-  <button class="tassel-free" id="tasselFree" type="button" hidden></button>
-  <p class="sr-only" id="bookmarkNote" role="status"></p>
-
-  <p class="sr-only" id="reflectNote" aria-live="polite"></p>
-
-  <nav class="dock" aria-label="Book controls">
-    <button class="dock__reflect" id="reflectBtn" aria-label="Pick for me! Find me a Name to reflect on">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5Q10.720 12.280 18 13.500 10.720 14.720 9.500 22 8.280 14.720 1 13.500 8.280 12.280 9.500 5ZM18.500 1.500Q19.150 5.350 23 6 19.150 6.650 18.500 10.500 17.850 6.650 14 6 17.850 5.350 18.500 1.500ZM19.500 15.500Q19.930 18.070 22.500 18.500 19.930 18.930 19.500 21.500 19.070 18.930 16.500 18.500 19.070 18.070 19.500 15.500Z"/></svg>
-      <span>Pick for me!</span>
-    </button>
-    <div class="dock__controls">
-    <button class="dock__btn" id="prevBtn" aria-label="Previous page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <span class="dock__label" id="pageLabel">Cover</span>
-    <button class="dock__btn" id="nextBtn" aria-label="Next page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <span class="dock__sep" aria-hidden="true"></span>
-    <button class="dock__btn" id="indexBtn" aria-label="Go to the index">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
-    </button>
-    <button class="dock__btn dock__mark" id="markBtn" aria-label="Bookmark this page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tasselLine" x="4" y="0" width="16" height="24"/></svg>
-      <span class="dock__tip" id="markTip" aria-hidden="true">No bookmark yet</span>
-    </button>
-    <button class="dock__btn" id="closeBtn" aria-label="Close the book" title="Close the book (C)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.500" y="2.800" width="15" height="18.400" rx="1.800"/><path d="M4.500 12h4.700M14.800 12h4.700"/><path d="M12 9.200l2.800 2.800-2.800 2.800L9.200 12Z"/></svg>
-    </button>
-    </div>
-  </nav>
-
-  <!-- under the closed book -->
-  <button class="reopen" id="reopen" type="button"><span>Continue from <b></b></span><span>Open the book</span></button>
-
-  <!-- a first visit: rises over the bottom of the screen (sound.js) -->
-  <div class="ask" id="soundAsk" role="group" aria-labelledby="soundAskText">
-    <p class="ask__text" id="soundAskText">Hear the pages turn. <span>It’s better with sound.</span></p>
-    <button class="ask__no" type="button">Not now</button>
-    <button class="ask__yes" type="button" aria-label="Turn on sound">Turn on</button>
-  </div>
-
-  <!-- on phones and tablets, from the top bar or after a few Names: a shortcut to the book (home.js) -->
-  <div class="ask ask--home" id="homeCard" role="group" aria-labelledby="homeCardText" hidden>
-    <img class="ask__icon" src="icon/home-180.png" alt="" width="52" height="52" loading="lazy">
-    <p class="ask__text" id="homeCardText" tabindex="-1">Keep the book close. <span>Add it to your home screen.</span></p>
-    <!-- Safari's Share is in its menu: three dots on iOS 26, three lines on iOS 27 -->
-    <ol class="ask__steps" data-for="safari" hidden>
-      <li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.500V3M8.200 6.600L12 2.800l3.800 3.800M8.500 10H5.500v11h13V10h-3"/></svg> (it may be behind <svg viewBox="0 0 24 24" role="img" aria-label="the three dots"><path class="dots" d="M5 12h.01M12 12h.01M19 12h.01"/></svg> or <svg viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg>)</li>
-      <li>Choose <b>Add to Home Screen</b></li>
-      <li>If you see <b>Open as Web App</b>, turn it off, then tap <b>Add</b></li>
-    </ol>
-    <ol class="ask__steps" data-for="iphone" hidden>
-      <li>Open this page in <b>Safari</b></li>
-      <li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.500V3M8.200 6.600L12 2.800l3.800 3.800M8.500 10H5.500v11h13V10h-3"/></svg> (it may be behind <svg viewBox="0 0 24 24" role="img" aria-label="the three dots"><path class="dots" d="M5 12h.01M12 12h.01M19 12h.01"/></svg> or <svg viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg>)</li>
-      <li>Choose <b>Add to Home Screen</b></li>
-    </ol>
-    <ol class="ask__steps" data-for="chrome" hidden>
-      <li>Tap <svg viewBox="0 0 24 24" role="img" aria-label="the three dots"><path class="dots" d="M12 5v.01M12 12v.01M12 19v.01"/></svg> in your browser</li>
-      <li>Choose <b>Install and create shortcut</b></li>
-      <li>Tap <b>Create shortcut</b></li>
-    </ol>
-    <ol class="ask__steps" data-for="firefox" hidden>
-      <li>Tap <svg viewBox="0 0 24 24" role="img" aria-label="the three dots"><path class="dots" d="M12 5v.01M12 12v.01M12 19v.01"/></svg> in your browser</li>
-      <li>Tap <b>More</b></li>
-      <li>Choose <b>Add to Home screen</b></li>
-    </ol>
-    <ol class="ask__steps" data-for="samsung" hidden>
-      <li>Tap <svg viewBox="0 0 24 24" role="img" aria-label="the menu"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg> at the bottom of the screen</li>
-      <li>Choose <b>Add page to</b>, then <b>Home screen</b></li>
-    </ol>
-    <ol class="ask__steps" data-for="other" hidden>
-      <li>Tap <svg viewBox="0 0 24 24" role="img" aria-label="the three dots"><path class="dots" d="M12 5v.01M12 12v.01M12 19v.01"/></svg> in your browser</li>
-      <li>Choose <b>Add to Home screen</b></li>
-    </ol>
-    <button class="ask__no" type="button">Not now</button>
-    <button class="ask__yes" type="button">Show me</button>
-  </div>
-
-  <!-- phones held sideways: the book reads upright only -->
-  <dialog class="rotate" id="rotate" aria-labelledby="rotateTitle" aria-describedby="rotateText">
-    <svg class="rotate__icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="36" rx="3.500"/><path d="M22 37.500h4"/></svg>
-    <h2 class="rotate__title" id="rotateTitle" tabindex="-1" autofocus>Please rotate your phone</h2>
-    <p class="rotate__text" id="rotateText">This book is made to be read upright.</p>
-  </dialog>
-
-  <script src="vendor/page-flip.browser.js"></script>
-  <script src="vendor/planck.min.js" defer></script>
-  <script src="data/content.js?v=20261229c"></script>
-  <script src="bookmark.js?v=20261229c"></script>
-  <script src="sound.js?v=20261229c"></script>
-  <script src="ribbon.js?v=20261229c"></script>
-  <script src="close.js?v=20261229c"></script>
-  <script src="home.js?v=20261229c"></script>
-  <script src="hide.js?v=20261229c"></script>
-  <script src="pick.js?v=20261229c"></script>
-  <script src="lines.js?v=20261229c"></script>
-  <script src="book.js?v=20261229c"></script>
+  <script>
+    // The page of the book that the link leads to, and what this browser kept for the reader: the bookmark and the
+    // choice of sound. Moved.js, at the new address, puts them in their place.
+    (() => {
+      const go = document.getElementById("go"), kept = {}, parts = [];
+      const page = location.hash.match(/p=(\d+)/);
+      if (page) parts.push("p=" + page[1]);
+      try {
+        for (const key of ["beautiful-names-bookmark", "beautiful-names-sound", "beautiful-names-nudged"]) {
+          const value = localStorage.getItem(key);
+          if (value !== null) kept[key] = value;
+        }
+      } catch {}
+      if (Object.keys(kept).length) parts.push("moved=" + encodeURIComponent(JSON.stringify(kept)));
+      if (parts.length) go.href += "#" + parts.join("&");
+      setTimeout(() => location.replace(go.href), 3000);      // replace: so Back does not lead to this page again
+    })();
+  </script>
 </body>
 </html>
