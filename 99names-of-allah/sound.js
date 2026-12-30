@@ -14,6 +14,7 @@ function createBookSound({ flip, button, card }) {
   let on = true;
   try { on = localStorage.getItem(KEY) !== "off"; } catch {}
   let ctx, voice, lastPage;
+  let latest;                                         // the last page sound asked for
   const small = new Set();                            // the clasp, heard beside the pages
   const clips = {};
 
@@ -29,12 +30,34 @@ function createBookSound({ flip, button, card }) {
     } catch {}                                       // no sound is better than a broken book
   }));
 
-  // Browsers only allow sound after a tap, click or key press.
+  // Browsers only allow sound after a tap, click or key press. A phone also puts it to sleep with the
+  // screen, and needs a moment to wake it. So it rests while the page is hidden, and is woken as soon as
+  // the page is seen again, to be ready before the next page is turned.
+  let asked;                                          // when it was last asked to wake, and what its own clock said then
+  const rouse = () => {
+    if (!asked || ctx.currentTime !== asked.clock) asked = { when: performance.now(), clock: ctx.currentTime };
+    return ctx.resume().catch(() => {});
+  };
+  // On iPhones it may never wake: long after it was asked, its clock still stands. Then the next tap starts a new one.
+  const dead = () => asked && ctx.currentTime === asked.clock && performance.now() - asked.when > 1500;
   const wake = () => {
     if (!on) return;
+    if (ctx && dead()) { ctx.close().catch(() => {}); ctx = voice = asked = null; small.clear(); }
     ctx ||= new Ctx();
-    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") rouse();
   };
+  let again = [];
+  document.addEventListener("visibilitychange", () => {
+    again.forEach(clearTimeout); again = [];
+    if (!ctx || !on) return;
+    if (document.hidden) {
+      [voice?.source, ...small].forEach(s => s?.stop());      // nothing is left over to be heard on coming back
+      voice = null;
+      return ctx.suspend().catch(() => {});
+    }
+    rouse();
+    again = [300, 1000].map(ms => setTimeout(() => { if (ctx && ctx.state !== "running") rouse(); }, ms));      // the phone may not be ready at once
+  });
   ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(t => addEventListener(t, wake, { capture: true, passive: true }));
 
   function hush() {
@@ -50,8 +73,8 @@ function createBookSound({ flip, button, card }) {
   function cue(name) {
     if (!on || !ctx || !clips[name] || document.hidden) return;
     if (ctx.state !== "running") {                    // only just woken by this very click
-      const asked = performance.now();
-      ctx.resume().then(() => { if (ctx.state === "running" && performance.now() - asked < 250) cue(name); }).catch(() => {});
+      const clicked = performance.now();
+      rouse().then(() => { if (ctx?.state === "running" && performance.now() - clicked < 250) cue(name); });
       return;
     }
     const source = ctx.createBufferSource(), gain = ctx.createGain();
@@ -68,6 +91,15 @@ function createBookSound({ flip, button, card }) {
   function play(name, { seconds = LAND, volume = 1, side = 0 } = {}) {
     if (quiet || !on || !ctx || !clips[name] || document.hidden) return;
     hush();
+    const mine = latest = {};
+    if (ctx.state !== "running") {                    // still waking: join the page on its way, but never sound once it has landed
+      const began = performance.now();
+      rouse().then(() => {
+        const left = seconds - (performance.now() - began) / 1000;
+        if (latest === mine && ctx?.state === "running" && left > .15) play(name, { seconds: left, volume, side });
+      });
+      return;
+    }
     const source = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime + .005;
     source.buffer = clips[name];
     const rate = source.playbackRate.value = name === "open" || name === "close" ? 1 : .97 + Math.random() * .07;

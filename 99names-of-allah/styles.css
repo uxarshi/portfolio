@@ -762,7 +762,7 @@ em { font-style: italic; }
 .keep > * { pointer-events: none; }        /* the tap must land on the button itself */
 .keep svg { width: 4cqw; height: 6.3cqw; overflow: visible; fill: none; stroke: currentColor; stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 0; transition: transform .3s; }
 .keep::before { content: ""; position: absolute; inset: 0 -2.1cqw -3cqw -2.4cqw; }   /* easier to press */
-.keep:hover svg { transform: rotate(-9deg); }
+.keep:not(.is-here):hover svg { transform: rotate(-9deg); }       /* once pressed it sways both ways and hangs straight (bookmark.js) */
 .keep:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
 .is-here > svg { --tassel: var(--gold); }
 .keep:not(.is-here) svg { --tassel: url(#tasselShine); fill-opacity: 0; }      /* gold with a glint, seen only as it sways (nudge in bookmark.js) */

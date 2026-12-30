@@ -778,7 +778,18 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     else if (canMark()) bring();
     else if (!drag && !tucking) press(false);                  // to the page it marks
   });
-  wrapEl.addEventListener("click", e => { if (e.target.closest(".keep")) bring(); });
+  wrapEl.addEventListener("click", e => {
+    const keep = e.target.closest(".keep");
+    if (keep) { bring(); swayPressed(keep.querySelector("svg")); }
+  });
+  // The little tassel at the page's top corner, when pressed: to the left, to the right, and still.
+  let pressed;
+  function swayPressed(icon) {
+    if (calm.matches) return;
+    const from = getComputedStyle(icon).transform, at = (offset, transform) => ({ offset, transform, easing: "ease-in-out" });
+    pressed?.cancel();
+    pressed = icon.animate([at(0, from), at(.22, "rotate(16deg)"), at(.58, "rotate(-16deg)"), at(.82, "rotate(6deg)"), at(1, "none")], 1400);
+  }
   // The thread in the page: caught here first, so the page beneath doesn't turn.
   const onThread = e => e.target.closest?.(".thread__grab");
   wrapEl.addEventListener("pointerdown", e => { if (onThread(e)) start(e, "cord"); }, true);
@@ -817,8 +828,8 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
   });
 
   /* ---------- the first Name a reader lands on ---------- */
-  // The little tassel at the page's top corner sways left and right once, to show that it can be pressed.
-  // It turns to gold meanwhile, and a glint runs across it. It waits until the page has been still for a
+  // The little tassel at the page's top corner sways left and right twice, to show that it can be pressed.
+  // It turns to gold meanwhile, and a glint runs across it each time. It waits until the page has been still for a
   // moment. Only ever once, and not for a reader who has kept a bookmark.
   const NUDGED = "beautiful-names-nudged";
   let nudged = false, settling, swaying;
@@ -833,14 +844,16 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
       if (isClosed() || !openingHere().startsWith("name-")) return;
       nudged = true;
       try { localStorage.setItem(NUDGED, "1"); } catch {}
-      const at = (offset, turn, gold) => ({
-        offset, transform: `rotate(${turn}deg)`, fillOpacity: gold, easing: "ease-in-out",
+      const all = 3080, at = (ms, turn, gold) => ({
+        offset: ms / all, transform: `rotate(${turn}deg)`, fillOpacity: gold, easing: "ease-in-out",
         filter: `drop-shadow(0 0 ${3 * gold}px rgba(214, 170, 80, ${.9 * gold}))`
       });
-      swaying = icon.animate([at(0, 0, 0), at(.24, 16, 1), at(.62, -16, 1), at(.86, 0, 1), at(1, 0, 0)], 1750);      // to the left, to the right, and still
+      // to the left, to the right, the same again, and still
+      swaying = icon.animate([at(0, 0, 0), at(420, 16, 1), at(1085, -16, 1), at(1750, 16, 1), at(2415, -16, 1), at(2835, 0, 1), at(all, 0, 0)], all);
       const glint = () => {                                    // the gold's bright band, from one side to the other
         if (swaying.playState !== "running") return;
-        $("tasselShine").setAttribute("gradientTransform", `translate(${20 * clamp((swaying.currentTime - 280) / 1050, 0, 1) - 10})`);
+        const t = swaying.currentTime - 280;
+        $("tasselShine").setAttribute("gradientTransform", `translate(${20 * clamp((t < 1330 ? t : t - 1330) / 1050, 0, 1) - 10})`);
         requestAnimationFrame(glint);
       };
       glint();
