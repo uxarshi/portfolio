@@ -553,7 +553,7 @@
   });
   const sound = createBookSound({ flip, button: document.getElementById("soundBtn"), card: document.getElementById("soundAsk") });
   const closing = createClosing({ flip, buttons: closeBtns, keyHere, pageOf, nameOf: bookmark.nameOf, savedAt: bookmark.savedAt, viaFirstPage: () => singleMQ.matches, hear: sound.cue });
-  createHomeCard({ flip, card: document.getElementById("homeCard"), button: document.getElementById("homeBtn"), keyHere });
+  createHomeCard({ flip, card: document.getElementById("homeCard"), button: document.getElementById("homeBtn") });
   createHiding({ flip, button: document.getElementById("fsBtn"), book: wrapEl });
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("no-anim")));
   // The book is found tied, unless a link leads to one of its pages. The hint waits until it is open.
