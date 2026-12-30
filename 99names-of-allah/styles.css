@@ -67,7 +67,11 @@ body::before {
   background: var(--green);
   clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
 }
-.brand__mark::before { content: ""; display: block; height: 100%; background: linear-gradient(135deg, #f3e4c2, #b8975a); clip-path: inherit; transform: scale(.46); }      /* the gold star inside, as on the clasp */
+/* the gold star inside, as on the clasp, but with deeper points: so small, the clasp's own star looks like a circle */
+.brand__mark::before {
+  content: ""; display: block; height: 100%; background: linear-gradient(135deg, #f3e4c2, #c9a45c); transform: scale(.5);
+  clip-path: polygon(50% 0%, 60.5% 24.6%, 85.4% 14.6%, 75.4% 39.5%, 100% 50%, 75.4% 60.5%, 85.4% 85.4%, 60.5% 75.4%, 50% 100%, 39.5% 75.4%, 14.6% 85.4%, 24.6% 60.5%, 0% 50%, 24.6% 39.5%, 14.6% 14.6%, 39.5% 24.6%);
+}
 .topbar__meta { opacity: .8; }
 
 .topbar__right { display: flex; align-items: center; gap: 4px; }
