@@ -61,20 +61,16 @@ body::before {
   pointer-events: none;                          /* its empty middle must not cover the close mark on phones */
 }
 .topbar > * { pointer-events: auto; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; color: var(--ink); }
 .brand__mark {
   width: 18px; height: 18px;
   background: var(--green);
   clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
 }
 .topbar__meta { opacity: .8; }
-.topbar__back { padding: 8px 0; color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; }
-.topbar__back:hover { color: var(--accent); }
-.topbar__back:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
 .topbar__right { display: flex; align-items: center; gap: 4px; }
 .topbar__tools { display: contents; }
-.topbar__right .topbar__back { margin-left: 8px; }
 .topbar__btn {
   width: 40px; height: 40px; margin: -8px 0;
   display: grid; place-items: center;
@@ -848,35 +844,30 @@ em { font-style: italic; }
   .close-mark::before { inset: -6px -10px -4px -12px; }
 }
 /* on phones and tablets the bookmark hangs at that corner, too near for a finger: Close is only in the bar below, with the
-   book's other controls. The top bar has "< Portfolio" at one end and three icons at the other, in the same look as the bar below */
-.topbar__back svg, .topbar__short, .topbar__fs .is-in { display: none; }
+   book's other controls. The top bar has the title at its left end and three icons at the other, in the same look as the bar below */
+.topbar__fs .is-in { display: none; }
 @media (max-width: 1024px) {
   .close-mark { display: none; }
   .topbar { padding: 14px clamp(12px, 3vw, 31px); }
-  .topbar .brand { position: absolute; left: 50%; transform: translateX(-50%); }
   .topbar__right { display: contents; }
-  .topbar__tools, .topbar .topbar__back {
-    display: flex; align-items: center; height: 40px;
+  .topbar__tools {
+    display: flex; align-items: center; height: 40px; margin-left: auto;
     border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(250, 246, 239, .72);
     box-shadow: 0 8px 22px -12px rgba(50, 35, 20, .35), 0 1px 0 rgba(255, 255, 255, .6) inset;
   }
   .topbar__tools { padding: 2px; }
-  .topbar .topbar__back { order: -1; position: relative; gap: 5px; margin: 0; padding: 0 14px 0 9px; font: 500 11px/1 var(--sans); letter-spacing: .06em; white-space: nowrap; text-decoration: none; }
-  .topbar__back svg { display: block; width: 15px; height: 15px; margin-right: -2px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .topbar__long, .topbar__home span { display: none; }
-  .topbar__short { display: inline; }
+  .topbar__home span { display: none; }
   .topbar__tools > button { position: relative; display: grid; place-items: center; width: 38px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; -webkit-tap-highlight-color: transparent; }
   .topbar__tools > button[hidden] { display: none; }
   .topbar__tools > button svg { width: 18px; height: 18px; margin: 0; stroke-width: 1.7; }
   .topbar__tools > button:active, .topbar__tools > button[aria-expanded="true"] { background: rgba(35, 32, 27, .08); }
-  .topbar__back::before, .topbar__tools > button::before { content: ""; position: absolute; inset: -6px 0; }      /* easier to press */
+  .topbar__tools > button::before { content: ""; position: absolute; inset: -6px 0; }      /* easier to press */
 }
 @media (max-width: 720px) {
   .topbar { padding-block: 10px; }
-  .topbar .brand { display: none; }
   /* only the book (hide.js): the last of the three icons stays where it is, on its own */
-  .topbar__back, .topbar__tools > button, .topbar__tools { transition: opacity .3s, visibility 0s, background .3s, border-color .3s, box-shadow .3s, width .4s; }
-  .is-bare .topbar .topbar__back, .is-bare .topbar__home, .is-bare .topbar__sound, .is-bare .dock { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  .brand, .topbar__tools > button, .topbar__tools { transition: opacity .3s, visibility 0s, background .3s, border-color .3s, box-shadow .3s, width .4s; }
+  .is-bare .brand, .is-bare .topbar__home, .is-bare .topbar__sound, .is-bare .dock { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
   .is-bare .topbar__tools { border-color: transparent; background: none; box-shadow: none; }
   .is-bare .topbar__tools > .topbar__fs { width: 40px; height: 40px; margin: -3px -1px; background: rgba(250, 246, 239, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7) inset, 0 8px 22px -12px rgba(50, 35, 20, .35); }
   .is-bare .topbar__fs .is-in { display: inline; }
@@ -886,7 +877,7 @@ em { font-style: italic; }
   /* no book open, nothing to hide: the sound button has the corner */
   .is-shut .topbar__tools > .topbar__fs { width: 0; opacity: 0; visibility: hidden; overflow: hidden; transition: opacity .2s, visibility 0s .2s, width .4s; }
 }
-@media (max-width: 385px) { .topbar .topbar__back { padding: 0 11px 0 6px; } }
+@media (max-width: 345px) { .brand { gap: 8px; letter-spacing: .06em; } }      /* clear of the three icons */
 
 .reopen {
   position: fixed; z-index: 6; left: 50%; bottom: 22px; transform: translate(-50%, 8px);
