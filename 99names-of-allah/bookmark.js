@@ -766,26 +766,24 @@ window.createBookmark = ({ flip, names, getKeys, getPages, isWide, wrapEl, butto
     if (e.key.toLowerCase() !== "b" || e.metaKey || e.ctrlKey || e.altKey || isMarked()) return;
     bring();
   });
-  // Brings it to the open page: the bookmark button, or B.
+  // Brings it to the open page: the tassel at the page's top corner, the button in the dock, or B.
   function bring() {
     if (drag || tucking || !canMark() || flip.getState() !== "read") return;
     endGlide(); endStir();
-    if (isMarked()) { say("Your bookmark is already here."); if (isHere()) stir(homeJoint(), 9); return; }
-    carryTo(openingHere());
+    if (isMarked()) { say("Your bookmark is already here."); if (isHere()) stir(homeJoint(), 9); }
+    else carryTo(openingHere());
+    swayPressed(getPages()[opening()]?.querySelector(".keep svg"));
   }
   button.addEventListener("click", () => {
     if (button.getAttribute("aria-disabled") === "true") sayNone();
     else if (canMark()) bring();
     else if (!drag && !tucking) press(false);                  // to the page it marks
   });
-  wrapEl.addEventListener("click", e => {
-    const keep = e.target.closest(".keep");
-    if (keep) { bring(); swayPressed(keep.querySelector("svg")); }
-  });
-  // The little tassel at the page's top corner, when pressed: to the left, to the right, and still.
+  wrapEl.addEventListener("click", e => { if (e.target.closest(".keep")) bring(); });
+  // The little tassel at the page's top corner, when the page is bookmarked: to the left, to the right, and still.
   let pressed;
   function swayPressed(icon) {
-    if (calm.matches) return;
+    if (!icon || calm.matches) return;
     const from = getComputedStyle(icon).transform, at = (offset, transform) => ({ offset, transform, easing: "ease-in-out" });
     pressed?.cancel();
     pressed = icon.animate([at(0, from), at(.22, "rotate(16deg)"), at(.58, "rotate(-16deg)"), at(.82, "rotate(6deg)"), at(1, "none")], 1400);
